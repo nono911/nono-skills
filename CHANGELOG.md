@@ -6,6 +6,12 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.19.2 — 2026-12-03
+
+- Design boards can link a numbered comment to its proposed, agreed, or changed-in-mockup outcome without replacing the original feedback. The overview and pin share that outcome; existing notes without outcomes still import. A simple single-screen preview does not need a dashboard.
+- For a whole-screen draft, `ui-design` now checks whether the first thing that draws attention helps the user make their next decision at each intended width. Local control fixes stay local.
+- No controller migration is required. Pin `0.19.1` to return to the previous skill guidance.
+
 ## 0.19.1 — 2026-12-03
 
 - Clarified when to use `design-board`: asking to see a mockup first can produce a separate preview even for a single screen. Asking to apply an approved mockup to the actual app still belongs to `implement` with `ui-design`. Skill selection depends on the host and model.
