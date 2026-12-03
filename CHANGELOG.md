@@ -6,6 +6,12 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.19.0 — 2026-12-03
+
+- Added `design-board` for reviewing a feature as a local, clickable flow with desktop and mobile previews and numbered comments. Device switches should preserve the selected item and workflow step; preview guidance is not a runtime guarantee.
+- Updated `ui-design` to choose visual direction from the product's audience, content and task. Review tools remain visually separate from the product.
+- No controller or evidence migration is needed. To roll back, pin `0.18.2` using the same installation path.
+
 ## 0.18.2 — 2026-11-19
 
 - An explicit delivery-loop execution request now covers an isolated worktree, up to two local commits, and native independent review without a second setup prompt. User and repository restrictions still apply. External execution, push, merge, and cleanup remain separately authorized; bugfix-loop is unchanged.
