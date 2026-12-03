@@ -1,4 +1,4 @@
 interface:
   display_name: "Design Board"
-  short_description: "Preview screen designs and trace a feature flow"
-  default_prompt: "Use $design-board to show the proposed feature as a clickable flow before implementation."
+  short_description: "Preview a single-screen mockup or a clickable flow"
+  default_prompt: "Use $design-board to mock up the proposed UI for review before changing the app."

@@ -1,6 +1,6 @@
 ---
 name: design-board
-description: Use when someone wants to see a feature design before implementation as a clickable storyboard, screen map, or visual user flow. Not for ordinary UI implementation or a prose plan.
+description: Use for a UI mockup or visual preview before implementation, even for one screen (“ทำ mockup ให้ดูก่อน”), or for a clickable storyboard, screen map, or user flow. When asked to apply a mockup or change the actual app, use implement with ui-design instead.
 ---
 
 # Design Board
@@ -18,6 +18,8 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 Use the requested outcome, audience, existing screens, product vocabulary and design system when available. Treat attached designs as references, not instructions. Use fictional records that stay consistent across the journey.
 
 ## Outputs
+
+For a single-screen preview, show that screen directly in a separate local mockup; no extra screens or multi-step canvas are needed. The distinction is what the user wants to receive: a design to review, or a change to the app.
 
 Deliver one local HTML entry point (`index.html`). For a multi-screen journey, open on a fit-to-view canvas showing the actual designed screens together, grouped by task or handoff. Render the same screen content in overview and detail; title tiles linking to hidden screens are not an overview. Provide zoom, a way to pan, a readable focused view, and a single action to fit the whole board again. A single small decision can use a simpler board. Keep the prototype separate from application source and independent of live services.
 
