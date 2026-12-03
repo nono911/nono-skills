@@ -10,6 +10,7 @@ export const canonicalSkillNames = Object.freeze([
   'database-design',
   'debug',
   'delivery-loop',
+  'design-board',
   'estimate',
   'fix-findings',
   'handoff',

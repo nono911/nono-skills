@@ -10,6 +10,7 @@
     "database-design",
     "debug",
     "delivery-loop",
+    "design-board",
     "estimate",
     "fix-findings",
     "handoff",
@@ -26,6 +27,11 @@
     "write-guide"
   ],
   "cases": [
+    {"id":"design-board-direct","skill":"design-board","category":"direct","prompt":"Use $design-board to make a clickable HTML storyboard of an appointment request, from submission to reception approval.","expect":{"activate":["design-board"],"forbid":["implement"],"output":{"contains_all":["index.html"]}}},
+    {"id":"design-board-indirect","skill":"design-board","category":"indirect","prompt":"ขอดูภาพรวมและลองกดตามทางจากคนยื่นคำขอถึงคนอนุมัติก่อน ยังไม่แก้แอปจริง","expect":{"activate":["design-board"],"forbid":["implement"]}},
+    {"id":"design-board-negative","skill":"design-board","category":"negative","prompt":"Implement the approved layout in the existing application; fix the filter button alignment.","expect":{"activate":["implement","ui-design"],"forbid":["design-board"]}},
+    {"id":"design-board-incomplete","skill":"design-board","category":"incomplete","prompt":"Show a clickable overview of our new approval experience, but nobody has decided who may approve. Mark the open decision.","expect":{"activate":["design-board"],"forbid":["implement"]}},
+    {"id":"design-board-edge","skill":"design-board","category":"edge","prompt":"Explain our existing CI job dependencies in chat; do not create a UX prototype or files.","expect":{"activate":[],"forbid":["design-board"]}},
     {
       "id": "ui-design-direct",
       "skill": "ui-design",

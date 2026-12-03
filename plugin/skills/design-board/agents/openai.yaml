@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Board"
+  short_description: "Preview screen designs and trace a feature flow"
+  default_prompt: "Use $design-board to show the proposed feature as a clickable flow before implementation."
