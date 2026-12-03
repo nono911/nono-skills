@@ -6,6 +6,11 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.19.1 — 2026-12-03
+
+- Clarified when to use `design-board`: asking to see a mockup first can produce a separate preview even for a single screen. Asking to apply an approved mockup to the actual app still belongs to `implement` with `ui-design`. Skill selection depends on the host and model.
+- Updated the routing evaluation cases for both intents. No application or controller data migration is required; pin `0.19.0` to roll back.
+
 ## 0.19.0 — 2026-12-03
 
 - Added `design-board` for reviewing a feature as a local, clickable flow with desktop and mobile previews and numbered comments. Device switches should preserve the selected item and workflow step; preview guidance is not a runtime guarantee.
