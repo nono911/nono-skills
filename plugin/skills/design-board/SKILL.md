@@ -21,6 +21,8 @@ Use the requested outcome, audience, existing screens, product vocabulary and de
 
 For a single-screen preview, show that screen directly in a separate local mockup; no extra screens or multi-step canvas are needed. The distinction is what the user wants to receive: a design to review, or a change to the app.
 
+Size the review context to the decisions, not the screen count. From the first draft, put non-obvious rules, reasons or open choices beside the affected state, outside the product UI. An obvious small edit needs no preamble. When several changes need weighing together or feedback comes back, use [review context](references/review-context.md) on the same board.
+
 Deliver one local HTML entry point (`index.html`). For a multi-screen journey, open on a fit-to-view canvas showing the actual designed screens together, grouped by task or handoff. Render the same screen content in overview and detail; title tiles linking to hidden screens are not an overview. Provide zoom, a way to pan, a readable focused view, and a single action to fit the whole board again. A single small decision can use a simpler board. Keep the prototype separate from application source and independent of live services.
 
 ## Rules
