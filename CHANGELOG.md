@@ -6,6 +6,12 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.21.0 — 2026-12-04
+
+- Launch a trusted local Design Studio from its originating Codex chat with `node start.mjs --chat`. Send a single pin immediately, or save several and queue only the checked pins. Offline boards still do not send feedback.
+- Follow-ups written while sending remain pending. Long conversations can be sent in consecutive ranges without losing replies. Local receipts distinguish queued feedback from an uncertain send across restarts; queued does not mean read or applied.
+- Rebuild existing boards with the updated Studio builder to get the new controls. No controller migration is required. To roll back, pin `0.20.0` and rebuild the viewer with that version; preserve the artboards and export review notes before switching.
+
 ## 0.20.0 — 2026-12-04
 
 - Local mockups now open in an editable Design Studio canvas. Share the artboards and canvas manifest between editors; pan, zoom, try the prototype, or comment without operating the product.
