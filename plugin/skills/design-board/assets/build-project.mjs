@@ -3,7 +3,7 @@ import path from 'node:path';
 import {readFile,writeFile,copyFile,mkdir,realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url));
-const assets=['build-project.mjs','studio-shell.html','studio-runtime.js','canvas-camera.js','review-notes.js','serve-review.mjs'];
+const assets=['build-project.mjs','studio-shell.html','studio-runtime.js','canvas-camera.js','review-notes.js','serve-review.mjs','chat-handoff.mjs'];
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function compose(dir,id){
  if(!/^[-a-z0-9]{1,80}$/.test(id))throw Error('Expected a stable ASCII board ID');
@@ -30,7 +30,7 @@ export async function buildProject(dir,id){
  await mkdir(runtime,{recursive:true});if(await realpath(runtime)!==runtime)throw Error('Unexpected runtime path');
  if(here!==runtime)for(const n of assets)await copyFile(path.join(here,n),path.join(runtime,n));
  await ownWrite(path.join(root,'index.html'),html,'<!-- nono-studio:'+id+' -->');
- await ownWrite(path.join(root,'start.mjs'),"// nono-studio launcher\nimport {fileURLToPath} from 'node:url';\nprocess.env.NONO_CANVAS_PROJECT='1';\nprocess.argv=[process.argv[0],process.argv[1],fileURLToPath(new URL('./index.html',import.meta.url)),"+JSON.stringify(id)+",process.argv[2]||'43862'];\nawait import('./_runtime/nono-studio/serve-review.mjs');\n",'// nono-studio launcher');
+ await ownWrite(path.join(root,'start.mjs'),"// nono-studio launcher\nimport {fileURLToPath} from 'node:url';\nconst args=process.argv.slice(2);\nif(args.includes('--chat'))process.env.NONO_STUDIO_CHAT='1';\nprocess.env.NONO_CANVAS_PROJECT='1';\nprocess.argv=[process.argv[0],process.argv[1],fileURLToPath(new URL('./index.html',import.meta.url)),"+JSON.stringify(id)+",args.find(a=>a!=='--chat')||'43862'];\nawait import('./_runtime/nono-studio/serve-review.mjs');\n",'// nono-studio launcher');
  try{await writeFile(path.join(root,'README.md'),'# '+id+'\n\nEdit canvas.json (geometry, titles and file names) and the individual *.dc.html documents. Main.dc.html is an editable artboard, not the viewer. Preserve unrelated files and _runtime/. Run node start.mjs and open the printed loopback URL; reload after a source edit. index.html is a generated offline snapshot. To rebuild it: node _runtime/nono-studio/build-project.mjs . '+id+'. Use file names and data-key/data-record IDs when handing off. Pin history/local suggested edits stay in this browser unless explicitly exported.\n',{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){const [dir,id]=process.argv.slice(2);if(!dir||!id)throw Error('Usage: node build-project.mjs <project-folder> <board-id>');await buildProject(dir,id);console.log('Studio ready:',path.resolve(dir,'index.html'))}

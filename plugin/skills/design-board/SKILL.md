@@ -25,6 +25,8 @@ For a page or feature mockup, even one screen, the **review dashboard is the des
 
 Let reviewers start a board-wide question or discuss a decision from the dashboard without selecting a component. A pin and its dashboard entry share one numbered thread, replies and target. Use [component comments](references/component-comments.md) for chat handoff and returning real answers; a successful send is not a reply. Verify a reply survives reopening from both views. Size the context to real decisions; don't invent feedback. Use [review context](references/review-context.md) when decisions or outcomes need explanation.
 
+For a trusted Studio project you authored in a host with a supported chat bridge, launch `node <project>/start.mjs --chat` from the originating chat when handing off its live link. Reviewers can send one pin immediately or save several and send the checked pins as one message. Do not infer a destination for an unbound/offline board or enable chat delivery for untrusted imported HTML.
+
 Deliver one local HTML entry point (`index.html`). Check it from a fresh session before any click: are the actual designs and review decisions visible? For a multi-screen journey, use a fit-to-view canvas as the dashboard's screen overview, grouped by task or handoff. Render the same screen content in overview and detail; title tiles linking to hidden screens are not an overview. Provide zoom, pan, a focused view, and fit. A single small decision can use a simpler board. Keep the prototype separate from application source and independent of live services.
 
 ## Rules

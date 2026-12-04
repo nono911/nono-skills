@@ -73,13 +73,62 @@ function modeTo(m){if(m==='comment'&&picked&&!canPin())return;const target=m==='
  $('tools').querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===m)));if(target)open(target)}
 const gen={scope:'board',screen:'overview',state:'',record:'',title:id,label:'ภาพรวม',action:null,x:.5,y:.5};
 panel.append(button('ส่งออกเธรดเพื่อส่งต่องาน',()=>{const packet={...JSON.parse(db.export()),mockupEdits:patches};const link=el('a');link.download='studio-review.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}));
-function feed(){const list=$('threads');list.replaceChildren();for(const n of [...db.all].reverse())list.append(button('#'+n.id+' · '+n.label+' — '+n.text,()=>visit(n)));if(!db.all.length)list.append(el('p','ยังไม่มีความคิดเห็น'))}
+const dest=bridge&&D.body.dataset.chat,receiptKey='studio-queued:'+id+':'+dest,checked=new Set();
+let receipts={},sending=false;
+try{receipts=JSON.parse(localStorage.getItem(receiptKey)||'{}')||{}}catch{}
+const packet=i=>JSON.parse(db.handoff(i).split('\n').slice(1).join('\n'));
+const queued=i=>receipts[i]===JSON.stringify(packet(i));
+if(dest)for(const n of db.all)if(receipts[n.id]&&!queued(n.id))checked.add(n.id);
+const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
+const prefix=(p,end)=>({...p,replies:end?p.replies.slice(0,end):undefined});
+function nextPart(p){
+ const replies=p.replies||[],previous=receipts[p.pin];
+ let offset=0,continuation=false;
+ if(previous){const count=JSON.parse(previous)?.replies?.length||0;
+  if(count<=replies.length&&JSON.stringify(prefix(p,count))===previous){offset=count;continuation=true}}
+ const wire={...p,replies:undefined,...(continuation?{replyOffset:offset}:{})};
+ let size=bytes(wire)+16,end=offset;
+ while(end<replies.length){
+  const cost=bytes(replies[end])+1;
+  if(end>offset&&size+cost>24000)break;
+  size+=cost;end++;
+ }
+ if(end>offset)wire.replies=replies.slice(offset,end);
+ return {wire,receipt:JSON.stringify(prefix(p,end))};
+}
+const batch=button('',()=>sendPins([...checked].filter(i=>getNote(i)&&!queued(i))));batch.id='ds-send-batch';
+function batchState(){batch.disabled=sending||!checked.size;batch.textContent=sending?'กำลังส่ง…':'ส่ง '+checked.size+' หมุดเข้าแชตนี้ ↗'}
+function feed(){const list=$('threads');list.replaceChildren();for(const n of [...db.all].reverse()){
+ const link=button('#'+n.id+' · '+n.label+' — '+n.text,()=>visit(n));
+ if(!dest){list.append(link);continue}
+ const done=queued(n.id),row=el('div'),check=el('input');if(done)checked.delete(n.id);
+ row.className='ds-note-row';check.type='checkbox';check.disabled=done||sending;check.checked=checked.has(n.id);
+ check.setAttribute('aria-label','เลือกหมุด '+n.id+' เพื่อส่ง');check.onchange=()=>{if(check.checked)checked.add(n.id);else checked.delete(n.id);batchState()};
+ if(done)link.append(el('small','เข้าคิวแชตแล้ว'));else if(receipts[n.id])link.append(el('span',' · ยังมีข้อความรอส่ง'));row.append(check,link);list.append(row)
+ }if(!db.all.length)list.append(el('p','ยังไม่มีความคิดเห็น'));else if(dest){batchState();list.append(batch)}}
+async function sendPins(ids){
+ if(!dest||sending||!ids.length)return;const parts=ids.map(i=>nextPart(packet(i)));sending=true;feed();
+ try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Key':bridge},body:JSON.stringify({destination:dest,pins:parts.map(p=>p.wire)})});
+  if(r.status===413||r.status===400){say(ids.length>1?'ยังไม่ได้ส่ง · เลือกหมุดต่อชุดให้น้อยลง':'ยังไม่ได้ส่ง · ข้อความเดียวหรือข้อมูลหมุดใหญ่เกินไป โปรดส่งออกเธรด');return}
+  if(r.status===503){say('ยังไม่ได้ส่ง · ตรวจตัวเรียก Codex และพื้นที่จัดเก็บก่อนลองใหม่');return}
+  if(r.status===409||r.status===502){const error=(await r.json()).error;
+   if(error==='queue not confirmed'){say('ยังยืนยันการส่งไม่ได้ · ระบบกันส่งฉบับเดิมซ้ำ ตรวจในแชตก่อนสร้างหมุดใหม่');return}
+   if(error==='busy'){say('Studio กำลังส่งชุดอื่น · ลองอีกครั้งเมื่อส่งเสร็จ');return}}
+  if(!r.ok)throw Error();const ack=await r.json();if(ack.queued!==true||ack.destination!==dest||JSON.stringify(ack.pins)!==JSON.stringify(ids))throw Error();
+  for(const part of parts){const i=part.wire.pin;receipts[i]=part.receipt;if(queued(i))checked.delete(i);else checked.add(i)}
+  const more=ids.filter(i=>!queued(i));
+  try{localStorage.setItem(receiptKey,JSON.stringify(receipts));say(more.length?'เข้าคิวเฉพาะส่วนที่ส่งแล้ว · ยังมีข้อความรอส่งในหมุด #'+more.join(', #')+' กดส่งต่อได้':'เข้าคิวแชตแล้ว '+ids.length+' หมุด')}catch{say('เข้าคิวแล้ว แต่บันทึกสถานะในเบราว์เซอร์ไม่ได้')}
+ }catch{say('เก็บหมุดแล้ว · ยังยืนยันการส่งไม่ได้ ตรวจแชตก่อนส่งอีกครั้ง')}
+ finally{sending=false;feed();const b=$('send-current');if(b){b.disabled=!!active?.noteId&&queued(active.noteId)&&!dialog.querySelector('textarea').value.trim();b.textContent=b.disabled?'เข้าคิวแชตแล้ว':'ส่งเข้าแชตนี้ ↗'}}
+}
 function visit(n){if(n.scope!=='board'){const f=frameOf(n);if(!f)return say('ไม่พบจอเดิม');(inner(f)?.contentDocument||world).dispatchEvent(new CustomEvent('studio:restore',{bubbles:true,detail:n}));const t=locate(n);if(!t)return say('ไม่พบจุดเดิมในสถานะนี้');center(f)}open(n,n.id)}
 function open(ctx,noteId){close();pick(null);if(innerWidth<=700)panel.hidden=true;active={ctx,noteId};const t=locate(ctx);if(ctx.targetBy!=='layer')t?.classList.add('ds-hit');paintPick();const n=getNote(noteId);dialog.hidden=false;dialog.replaceChildren();const h=el('header');h.append(el('strong',(n?'#'+n.id+' · ':'')+ctx.label),button('×',close));h.lastChild.setAttribute('aria-label','ปิดเธรด');dialog.append(h);if(n){dialog.append(el('p',n.text));for(const r of n.replies||[])dialog.append(el('p',(r.author==='agent'?'Codex · ':'คุณ · ')+r.text));if(n.review)dialog.append(el('small',n.review.detail))}
  const field=el('textarea');field.rows=2;field.maxLength=1800;field.placeholder=n?'ตอบต่อในเธรดเดิม':'อยากถามหรือปรับอะไรที่จุดนี้?';field.setAttribute('aria-label','ความคิดเห็น');dialog.append(field);
  function save(){const text=field.value.trim();if(!text)return noteId;if(noteId){db.reply(noteId,{key:crypto.randomUUID(),author:'reviewer',text});return noteId}return db.add({...ctx,text})}
- dialog.append(button('บันทึก',()=>{if(!field.value.trim())return field.focus();const i=save();feed();markers();open(getNote(i),i);if(db.warning)say(db.warning)}));
- if(bridge){const send=button(pending.has(noteId)?'กำลังถาม…':'ถาม Codex',()=>{if(!field.value.trim()&&!noteId)return field.focus();ask(save())});send.disabled=pending.has(noteId);dialog.append(send)}else if(n)dialog.append(button('คัดลอกเธรด',()=>{field.value=db.handoff(n.id);field.select();navigator.clipboard?.writeText(field.value).catch(()=>{})}));
+ if(dest){const send=button('ส่งเข้าแชตนี้ ↗',()=>{if(sending)return;if(!field.value.trim()&&!noteId)return field.focus();const i=save();if(queued(i))return;checked.add(i);markers();open(getNote(i),i);sendPins([i])});send.id='ds-send-current';send.classList.add('ds-primary');
+  const state=()=>{const done=noteId&&queued(noteId)&&!field.value.trim();send.disabled=!!(sending||done);send.textContent=done?'เข้าคิวแชตแล้ว':'ส่งเข้าแชตนี้ ↗'};state();field.oninput=state;dialog.append(send)}
+ dialog.append(button(dest?'เก็บไว้ก่อน':'บันทึก',()=>{if(!field.value.trim())return field.focus();const i=save();if(dest)checked.add(i);feed();markers();open(getNote(i),i);if(db.warning)say(db.warning)}));
+ if(bridge){const send=button(pending.has(noteId)?'กำลังถาม…':'ถามแยกที่หมุด',()=>{if(!field.value.trim()&&!noteId)return field.focus();ask(save())});send.title='ใช้ Codex ชั่วคราวแยกจากแชตหลัก';send.disabled=pending.has(noteId);dialog.append(send)}else if(n)dialog.append(button('คัดลอกเธรด',()=>{field.value=db.handoff(n.id);field.select();navigator.clipboard?.writeText(field.value).catch(()=>{})}));
  position();field.focus({preventScroll:true})}
 function apply(p){const e=locate(p);if(!e||!p.action)return false;
  // A text-range discussion is not permission to change its containing control.
@@ -97,7 +146,7 @@ frames.forEach(f=>{f.classList.add('art');f.style.width=(Number(f.dataset.width)
  if(f.dataset.decision){const d=button(f.dataset.decision,()=>{center(f);const old=db.all.find(n=>n.topic===f.dataset.screen&&n.scope==='decision');open(old||{...gen,scope:'decision',topic:f.dataset.screen,screen:f.dataset.screen,title:f.dataset.title,label:f.dataset.decision},old?.id)});$('decisions').append(d)}});
 $('select').onchange=e=>{close();const f=frames.find(f=>f.dataset.screen===e.target.value);if(f)center(f);else fit()};
 $('summary').textContent=frames.map(f=>f.dataset.title||f.dataset.screen).join(' → ');$('title').textContent=' / '+(frames[0].dataset.boardTitle||id);D.title=$('title').textContent.slice(3)+' · Design Studio';
-$('channel').textContent=bridge?'ถาม Codex บนเครื่อง · ส่งเฉพาะเมื่อกดถาม':'ออฟไลน์ · เปิดโหมดคุยด้วย node start.mjs';panel.hidden=innerWidth<=700;$('panel').onclick=()=>{panel.hidden=!panel.hidden};$('general').onclick=()=>open(gen);
+$('channel').textContent=dest?'ปลายทาง: แชตที่เปิด Studio · '+dest.slice(-8):bridge?'ไม่ได้ผูกแชต · บันทึกหมุดหรือถาม Codex แยกได้':'ออฟไลน์ · บันทึกหมุดได้ แต่ยังไม่ได้ส่งเข้าแชต';panel.hidden=innerWidth<=700;$('panel').onclick=()=>{panel.hidden=!panel.hidden};$('general').onclick=()=>open(gen);
 // One stroke family; labels remain available to assistive technology and on hover.
 const strokes={
  select:'M4.8 3.5 20 11.2l-7 2.1-3.5 7-4.7-16.8Z',

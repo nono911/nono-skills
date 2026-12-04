@@ -4,11 +4,13 @@ import {randomBytes} from 'node:crypto';
 import {readFile,mkdtemp,rm,writeFile,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {bindChat,chatOutbox} from './chat-handoff.mjs';
 const [page,board,portText]=process.argv.slice(2),port=Number(portText);
 if(!page||!board||!Number.isInteger(port)||port<1024||port>65535)throw Error('Usage: node serve-review.mjs <trusted-board.html> <board-id> <local-port>');
 const host='127.0.0.1',origin='http://'+host+':'+port,token=randomBytes(32).toString('hex');
 const root=await realpath(path.dirname(path.resolve(page)));
 const portable=process.env.NONO_CANVAS_PROJECT==='1';
+const binding=portable?await bindChat():null,queuePins=chatOutbox(binding,board,root);
 const schema={type:'object',additionalProperties:false,required:['answer','kind','value'],properties:{answer:{type:'string'},kind:{enum:['none','label','placeholder','padding','emphasis'],type:'string'},value:{type:'string'}}};
 let busy=false;
 async function run(payload){
@@ -21,17 +23,17 @@ async function run(payload){
 }
 http.createServer(async(req,res)=>{const reply=(code,type,data)=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});res.end(data)};
  if(req.headers.host!==host+':'+port)return reply(403,'text/plain','local only');
- if(req.method==='GET'&&req.url==='/'){try{const doc=portable?await (await import('./build-project.mjs')).compose(root,board):await readFile(page,'utf8');return reply(200,'text/html; charset=utf-8',doc.replace('data-bridge=""','data-bridge="'+token+'"'))}catch{return reply(422,'text/plain','Cannot read board source; check canvas.json and artboard files.')}}
+ if(req.method==='GET'&&req.url==='/'){try{const doc=portable?await (await import('./build-project.mjs')).compose(root,board):await readFile(page,'utf8');return reply(200,'text/html; charset=utf-8',doc.replace('data-bridge=""','data-bridge="'+token+'" data-chat="'+(binding?.id||'')+'"'))}catch{return reply(422,'text/plain','Cannot read board source; check canvas.json and artboard files.')}}
  if(portable&&req.method==='GET'){try{const key=decodeURIComponent(new URL(req.url,origin).pathname.slice(1));const runtime=/^_runtime\/(?!nono-studio\/)[\w./-]+\.(js|css|png|svg|woff2)$/.test(key)&&!key.split('/').includes('..');
  const art=JSON.parse(await readFile(path.join(root,'canvas.json'),'utf8')).artboards.some(a=>a.file===key&&/^[^/\\]+\.dc\.html$/.test(key));if(!runtime&&!art)return reply(404,'text/plain','not found');
  const file=await realpath(path.join(root,key));if(!file.startsWith(runtime?root+path.sep+'_runtime'+path.sep:root+path.sep))return reply(403,'text/plain','denied');
  return reply(200,{js:'text/javascript',css:'text/css',html:'text/html',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'}[key.split('.').pop()],await readFile(file))
  }catch{return reply(404,'text/plain','not found')}}
- if(req.method!=='POST'||req.url!=='/ask')return reply(404,'text/plain','not found');
+ if(req.method!=='POST'||!['/ask','/chat'].includes(req.url))return reply(404,'text/plain','not found');
  if(req.headers.origin!==origin||req.headers['x-studio-key']!==token||req.headers['content-type']!=='application/json')return reply(403,'text/plain','denied');
- if(busy)return reply(429,'text/plain','busy');
- try{let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>20000)return reply(413,'text/plain','thread too large')}
- const q=JSON.parse(body);if(q?.thread?.board!==board||!Number.isSafeInteger(q.thread.pin)||typeof q.thread.feedback!=='string')return reply(400,'text/plain','invalid thread');
+ try{let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/chat'?64000:20000))return reply(413,'text/plain','thread too large')}
+ const q=JSON.parse(body);if(req.url==='/chat'){const out=await queuePins(q);return reply(out.status,'application/json',JSON.stringify(out.body))}
+ if(q?.thread?.board!==board||!Number.isSafeInteger(q.thread.pin)||typeof q.thread.feedback!=='string')return reply(400,'text/plain','invalid thread');
  if(busy)return reply(429,'text/plain','busy');busy=true;try{reply(200,'application/json',JSON.stringify(await run(q)))}finally{busy=false}
  }catch{reply(502,'text/plain','Codex could not answer')}
 }).listen(port,host,()=>console.log('Design studio '+origin));
