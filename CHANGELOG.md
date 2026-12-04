@@ -6,6 +6,13 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.20.0 — 2026-12-04
+
+- Local mockups now open in an editable Design Studio canvas. Share the artboards and canvas manifest between editors; pan, zoom, try the prototype, or comment without operating the product.
+- Select a visible label, icon, control, or parent layer. Pins preserve the selected record and layer when it can be identified; an unverified replacement is not silently selected. Direct Comment and Select → Comment address the same layer.
+- Review threads stay local and can be exported. Only an explicit Ask Codex action in the running local Studio sends the thread to the signed-in CLI; the offline viewer does not invoke it.
+- No controller migration is required. Pin `0.19.2` to restore the previous skill; retain the Studio project and export threads before switching viewers.
+
 ## 0.19.2 — 2026-12-03
 
 - Design boards can link a numbered comment to its proposed, agreed, or changed-in-mockup outcome without replacing the original feedback. The overview and pin share that outcome; existing notes without outcomes still import. A simple single-screen preview does not need a dashboard.
