@@ -12,6 +12,49 @@ function host() {
 }
 const pin = { screen: 'returns', title: 'Returns', action: 'reason', label: 'Why?', x: .3, y: .6, text: 'Where is the reason?' };
 
+test('an id-addressed pin keeps its target type on reply and interchange',()=>{
+  const db=host()(),id=db.add({...pin,targetBy:'id',action:'save',record:'WO-1047'});
+  const copy=host()();copy.import(db.export());
+  const packet={...JSON.parse(copy.handoff(id).split('\n').slice(1).join('\n')),key:'answer',answer:'OK'};
+  assert.equal(packet.targetBy,'id');
+  assert.throws(()=>copy.acceptAnswer({...packet,targetBy:undefined}));
+  copy.acceptAnswer(packet);assert.equal(copy.all[0].replies[0].text,'OK');
+});
+
+test('thread messages merge by key; a returned answer is neither approval nor a new pin',()=>{
+  const open=host(),db=open(),id=db.add({...pin,scope:'decision',topic:'why',record:'r1',state:'edit'});
+  const original=db.export();
+  db.reply(id,{key:'one',author:'reviewer',text:'Please explain'});
+  const selected=JSON.parse(db.handoff(id).split('\n').slice(1).join('\n'));
+  assert.equal(selected.replies[0].text,'Please explain');
+  const packet={...selected,key:'two',answer:'The reason is optional.'};
+  for(const patch of [{topic:'other'},{component:null},{feedback:'other'},{board:'other'},{record:'r2'},{state:'list'},{screen:'other'}]){
+    assert.throws(()=>db.acceptAnswer({...packet,...patch}));
+  }
+  db.acceptAnswer(packet);db.acceptAnswer(packet);db.import(original);
+  const restored=open().all[0];
+  assert.deepEqual(Array.from(restored.replies,r=>r.author),['reviewer','agent']);
+  assert.equal(restored.review,undefined);assert.equal(restored.text,pin.text);
+  assert.throws(()=>db.acceptAnswer({...packet,answer:'silently replaced'}));
+  const copy=host()();copy.import(original);copy.import(db.export());assert.equal(copy.export(),db.export());
+});
+
+test('board-wide discussion has no synthetic point; it does not include other threads',()=>{
+  const db=host()();db.add(pin);const id=db.add({...pin,scope:'board',action:null,screen:'overview',text:'Overall?'});
+  const p=JSON.parse(db.handoff(id).split('\n').slice(1).join('\n'));
+  assert.equal(p.feedback,'Overall?');assert.equal(p.scope,'board');assert.equal(p.point,undefined);
+  assert.throws(()=>db.reply(id,{key:'a',text:' ',author:'reviewer'}));
+});
+
+test('handoff identifies only the selected record and preserves its verbatim feedback after reopen', () => {
+  const open = host(), db = open();
+  db.add({...pin, record:'r17', state:'edit', text:'not selected'});
+  const id=db.add({...pin, record:'r18', state:'edit', text:'ปรับตรงนี้\nไม่ใช่อีกแถว'});
+  const payload=JSON.parse(open().handoff(id).split('\n').slice(1).join('\n'));
+  assert.deepEqual(payload,{board:'queue',pin:id,screen:pin.screen,title:pin.title,state:'edit',record:'r18',component:'reason',label:pin.label,feedback:'ปรับตรงนี้\nไม่ใช่อีกแถว'});
+  assert.throws(()=>db.handoff(99));
+});
+
 test('same numbered feedback keeps its wording and target across review, reopen and exchange', () => {
   const open = host(), db = open(), id = db.add(pin), original = db.export();
   assert.equal(db.all[0].review, undefined);

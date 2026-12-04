@@ -1,0 +1,26 @@
+# Editable design project
+
+Hand off a directory both Codex and Claude Code can edit. **Artboards, not a generated viewer, are the source of truth.** Use the file layout observed in a Claude Design project export:
+
+    repair-review/
+      Main.dc.html          # actual editable starting artboard
+      schedule.dc.html      # other screens/states when needed
+      canvas.json           # artboard placement, labels, annotations
+      _runtime/             # shared JS, CSS, local assets if needed
+      README.md
+
+Write each artboard as a complete, independently viewable HTML document (UTF-8, viewport, product styles, local interactions); never put the studio toolbar in the artboard. Plain HTML requires no vendor runtime. Put any shared assets under `./_runtime/`. Preserve existing Claude-specific x-dc markup, annotations, runtime files and unknown manifest fields when editing an export; do not invent or redistribute a proprietary runtime. This is a shared HTML source convention, not a promise of native Claude Design import.
+
+Example `canvas.json`:
+
+    {"artboards":[{"file":"Main.dc.html","x":0,"y":0,"w":880,"h":720,"title":"01 · Queue"},{"file":"schedule.dc.html","x":960,"y":0,"w":390,"h":700,"title":"02 · Schedule"}],"annotations":[],"launch":{"view":"canvas"}}
+
+Choose actual sizes and positions for the task, not the example. Keep work reachable at native artboard size, separate desktop/phone views where needed; annotations can use x, y and text. Use a stable `data-key` on reviewable components, `data-label` for a human label, `data-record` on repeated items AND the detail pane/form (update it on selection), and `data-state` when necessary. Listen on the artboard document for `studio:restore` to restore a selected record/state synchronously when reopening a pin. Use links to sibling *.dc.html files for cross-artboard paths; keep shared journey state consistent. Material open choices may be recorded as `decision` on the affected manifest entry.
+
+Run **`node <skill>/assets/build-project.mjs <project-directory> <stable-board-id>`**. The builder adds the Studio runtime, offline `index.html`, and `start.mjs` without rewriting the artboards or canvas. For local Codex Studio use `node <project-directory>/start.mjs [port]` and hand off the actual loopback URL when running; reload reads edited source. Opening a file never invokes a provider. Only an explicit “Ask Codex” click sends the selected thread to the signed-in CLI. Do not substitute a separate chat or homemade JSON copy button for this channel.
+
+Pass the entire directory to the next agent. Edit a *.dc.html to change a screen, canvas.json to change placement; never maintain a second screens.html or edit index.html. Rebuild the offline snapshot with `node _runtime/nono-studio/build-project.mjs . <board-id>`. Explicitly export review feedback for another environment; browser-local notes do not automatically become Claude-native comments. Verify fit/zoom/drag at desktop and phone sizes, a non-default product journey and pin restoration before handoff.
+
+In Select, hit the visible text, icon (one SVG, not a path), or button surface. Offer parent and child navigation from that hit without aiming again. Keep the chosen layer on reopen, including the record for repeated items; if it cannot be uniquely identified, do not attach the note to an ancestor instead. Give ambiguous repeated artwork explicit keys. Test both the inner layer and its parent after reload on pointer and touch.
+
+Direct Comment must target the same layer as Select → Comment at the same point. Changing to another artboard clears the previous selection; zooming does not. If an unkeyed layer no longer matches the saved evidence, leave its thread intact and report the missing target.
