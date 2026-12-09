@@ -39,6 +39,7 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 - Run the focused checks required by the change. Broaden or repeat verification only when a failure, subsequent edit, repository requirement, or unresolved material risk justifies it.
 - Claim completion only when requested scope and required proof are satisfied. Describe unfinished work or a concrete blocker and the next action naturally; preserve exact statuses required by a caller.
 - When considering reuse of earlier verification, read `references/verification.md`.
+- Exercise the changed journey as a user in a safe environment and inspect the final result; report any step you could not observe. When a selection carries across views, choose a non-default item, switch views before submitting, and verify that item's identity and requested details in the result.
 - For work that creates or changes a visible layout, control, or interaction state, load `ui-design` as part of implementation without a separate request. If installed alone, apply the fallback directly: inspect the actual screen as a whole and up close, fix in-scope imbalance, and render again before handoff. Disclose unavailable visual proof. Skip this path for nonvisual changes. Use `acceptance-verify` for journey-level QA when needed, reusing existing evidence.
 - Do not silently weaken tests, validation, security, typing, or error handling to make checks pass.
 

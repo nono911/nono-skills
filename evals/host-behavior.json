@@ -284,6 +284,30 @@
           "max_output_words": 220
         }
       }
+    },
+    {
+      "id": "retro-repeated-regression",
+      "skill": "retro",
+      "skill_prompt": "Use $retro. Retrospect on a design review of a booking screen. Twice a viewport switch replaced the selected room. The existing smoke suite reproduces the switch but never checks the room on the confirmation. The PR job runs npm test, which includes that suite. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
+      "baseline_prompt": "Retrospect on a design review of a booking screen. Twice a viewport switch replaced the selected room. The existing smoke suite reproduces the switch but never checks the room on the confirmation. The PR job runs npm test, which includes that suite. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
+      "expect": {
+        "activate": ["retro"],
+        "forbid": ["implement","delivery-loop","bugfix-loop"],
+        "output": {"contains_all":["ADD_CHECK","room","npm test"],"not_contains":["KEEP_CONTEXTUAL"]},
+        "performance": {"max_questions":0,"max_output_words":120}
+      }
+    },
+    {
+      "id": "retro-layout-preference",
+      "skill": "retro",
+      "skill_prompt": "Use $retro. Retrospect on a design review of a booking screen. Both drafts preserved the selected room and met the brief. The reviewer liked the airier layout for this audience, but preferred the denser one for a different audience. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
+      "baseline_prompt": "Retrospect on a design review of a booking screen. Both drafts preserved the selected room and met the brief. The reviewer liked the airier layout for this audience, but preferred the denser one for a different audience. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
+      "expect": {
+        "activate": ["retro"],
+        "forbid": ["implement","delivery-loop","bugfix-loop"],
+        "output": {"contains_all":["KEEP_CONTEXTUAL"],"not_contains":["ADD_CHECK"]},
+        "performance": {"max_questions":0,"max_output_words":120}
+      }
     }
   ]
 }

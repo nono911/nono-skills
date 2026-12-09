@@ -60,7 +60,7 @@ function conformingResults(corpus) {
 
 test('black-box corpus defines bounded fast paths and requirement discovery cases', async () => {
   const corpus = await loadHostEvalCorpus(corpusPath);
-  assert.deepEqual(assertHostEvalCorpus(corpus), { cases: 14 });
+  assert.deepEqual(assertHostEvalCorpus(corpus), { cases: 16 });
   assert.ok(corpus.cases.some((entry) => entry.id === 'plan-complete-fast-path'));
   assert.ok(corpus.cases.some((entry) => entry.id === 'plan-small-scope-calibration'));
   assert.ok(corpus.cases.some((entry) => entry.id === 'brainstorm-small-scope-calibration'));
@@ -89,6 +89,21 @@ test('black-box corpus defines bounded fast paths and requirement discovery case
   assert.ok(delivery.expect.activate.includes('delivery-loop'));
   assert.equal(planSmall.expect.output.not_contains, undefined);
   assert.equal(brainstormSmall.expect.output.not_contains, undefined);
+});
+
+test('paired decisions reject the opposite verdict and a check with no runner', async () => {
+  const corpus = await loadHostEvalCorpus(corpusPath);
+  const pairs = [
+    ['retro-repeated-regression', 'retro-layout-preference'],
+  ];
+  const results = conformingResults(corpus);
+  const output = id => results.results.find(entry => entry.case_id === id).skill;
+  for (const [left, right] of pairs) {
+    [output(left).output, output(right).output] = [output(right).output, output(left).output];
+  }
+  assert.deepEqual(scoreHostEvalResults(corpus, results).failures.map(f => f.case_id).sort(), pairs.flat().sort());
+  output('retro-repeated-regression').output = 'ADD_CHECK: fail if confirmation shows a different room.';
+  assert.ok(scoreHostEvalResults(corpus, results).failures.find(f => f.case_id === 'retro-repeated-regression').reasons.some(r => r.includes('npm test')));
 });
 
 test('black-box corpus does not claim unobserved TDD action ordering', async () => {

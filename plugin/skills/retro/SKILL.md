@@ -27,11 +27,11 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 
 ## Rules
 
-- Inspect evidence for the requested scope. Use current task context first; search older session logs only when the user selects that history. State coverage gaps and never imply access to missing conversations.
-- Use existing run summaries and insights as advisory evidence. A review count or provider name alone does not establish a cause, model quality, wasted tokens, or a repeated pattern.
-- Look for costly navigation, missed checks, contradictory or ineffective instructions, repeated corrections, unnecessary tool work, and missing information. Investigate only categories supported by the session; do not fill a checklist.
-- Inspect relevant existing scripts, CI, documentation, and skills before suggesting additions. Prefer wiring a useful existing check, adding a navigation pointer, or removing a conflicting instruction over new machinery.
-- Use deterministic checks for mechanically testable failures and concise guidance for judgment. One incident can justify a narrow fix, but not a universal rule or a claim of recurrence.
+- Start with this task; inspect older logs only when the user selects them. Disclose missing evidence.
+- Run summaries are clues. Review counts and provider names alone don't establish cause, cost, or recurrence.
+- Trace observed friction: missed checks, repeated corrections, conflicting guidance, or wasted tool work.
+- Inspect existing checks and guidance first. Wire a useful check, add a pointer, or remove a conflict before adding machinery.
+- For a repeated, observable mistake, name the failing behavior and test command or CI job. When remediation is authorized, add or wire the check into the normal test path. Run the same check on a safe pre-fix fixture and the fix: confirm the reported symptom fails, then passes. Distinguish executed results, missing proof, and proposals. Keep preferences contextual.
 - Rank by observed impact, evidence strength, recurrence, and cost to change. Recommendations are improvement proposals, not automatically actionable code-review findings.
 - A retrospective request authorizes inspection and recommendations. If the user also requests fixes, implement scoped reversible environment improvements and verify them without asking again for that same authority. Changes to global instructions, unrelated repositories, external systems, permissions, or business decisions need their own scope.
 - Keep reports in chat unless a durable artifact is requested or already approved. Retain only sanitized evidence links and short observations; do not copy full transcripts, source, secrets, personal data, or private reasoning into memory or run records.

@@ -43,3 +43,15 @@ jobs:
         with:
           node-version: 24.x
       - run: npm run test:coverage
+
+  pickup-journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - run: npm install --prefix "$RUNNER_TEMP/pickup-tools" --no-save --ignore-scripts playwright@1.65.2
+      - run: '"$RUNNER_TEMP/pickup-tools/node_modules/.bin/playwright" install --with-deps chromium'
+      - run: NODE_PATH="$RUNNER_TEMP/pickup-tools/node_modules" PICKUP_REQUIRE_BROWSER=1 node --test test/pickup-journey-browser.test.js
