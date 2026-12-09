@@ -34,7 +34,7 @@ Evidence Contract v2 is designed for outcomes, identifiers, structured finding o
 
 Schema-v1 runs remain readable through list and status operations. The controller rejects resume and mutation instead of silently migrating them. With explicit human confirmation, `runs supersede` may create one linked v2 successor at the current HEAD; it does not alter the v1 chain, import its proof, accept its risks, or delete it.
 
-Completed summaries and repository insights are local, redacted, evidence-linked, and advisory. `clean_with_residuals` is a qualified completion and preserves every unresolved non-actionable item. These records do not train a model, rewrite skills, change permissions, extend budgets, accept risk, or send telemetry. `retro` uses scoped session evidence and these advisory records to propose improvements; remediation requires a scoped fix request, and claimed benefits need measurement.
+Completed summaries and repository insights are local, redacted, evidence-linked, and advisory. `clean_with_residuals` is a qualified completion and preserves every unresolved non-actionable item. These records do not train a model, rewrite skills, change permissions, extend budgets, accept risk, or send telemetry. Post-fix recurrence routing to `retro` is orchestrator guidance, not controller enforcement. In-scope regression tests can use an existing authorized fix phase; shared-rule changes require separate approval. Claimed benefits need measurement.
 
 ## Evaluation boundary
 

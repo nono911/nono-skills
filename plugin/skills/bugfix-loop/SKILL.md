@@ -88,9 +88,9 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 - `CLEAN` means no actionable defect; optional suggestions do not block.
 - The controller enforces five batches, four fix cycles, and one no-verdict retry for the entire bugfix run. Its persisted counters are monotonic and non-renewable; `continue`, extra commit authority, provider changes, or more-round requests never reset or extend them.
 - Never review the same HEAD twice. The sole no-verdict retry reuses its numbered batch and a fresh lease.
-- Stop for repeated findings, material reviewer conflict, or needed product decisions. If observed friction recurs or the budget is exhausted, briefly offer `retro`; run it only on request, without changing this run's outcome or budget.
+- Orchestrator: invoke `retro` once per run only on fresh evidence of the same symptom after its attempted fix. Add in-scope regression coverage during authorized fixes without asking. Stop for repeated findings, material reviewer conflict, or required product decisions.
 - If fifth-batch triage confirms an actionable defect, accept the controller's `BUDGET_EXHAUSTED` transition, do not mutate, and report its recovery record. A narrower linked run needs explicit approval and never makes this run `CLEAN`.
-- Never hide, downgrade, or close a disputed finding to terminate the loop.
+- Never hide, downgrade, or close disputed findings to finish.
 
 ## Finalize
 

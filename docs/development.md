@@ -30,6 +30,8 @@ Every contract-changing release must update `CHANGELOG.md`, document upgrade and
 
 ## Evaluation corpora
 
+`evals/loop-retro-routing.json` exercises the companion-dispatch checkpoint for both managed loops. Pass it to the host evaluator with `--corpus` to compare a verified post-fix recurrence with clean completion, a different defect, and exhaustion alone. This tests routing, not a full controller run. `npm run eval:host` validates corpus structure without calling a model.
+
 `evals/skill-behavior.json` covers direct, indirect, incomplete, should-not-activate, and edge prompts for every skill. Export provider-neutral cases and score host results with:
 
 ```bash

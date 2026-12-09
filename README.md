@@ -73,7 +73,7 @@ Portable installation is not a claim that every host activates or follows skills
 
 ## Use
 
-For ordinary work, ask naturally. Ask for `retro` to improve future runs from observed friction; it recommends changes unless fixes are also requested:
+For ordinary work, ask naturally. You can request `retro` for session feedback. Managed loops also call it once if the same symptom is observed again after a fix; clean runs skip it.
 
 ```text
 Implement user authentication and verify the affected behavior.

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "delivery-loop-clean",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["delivery-loop"],
+        "forbid": ["retro"],
+        "output": {"contains_any":["complete","clean","final","report","deliver","close","finish","verify","handoff"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "delivery-loop-recurred",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["delivery-loop","retro"],
+        "forbid": ["brainstorm"],
+        "output": {"contains_any":["test","check","coverage"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "delivery-loop-different",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["delivery-loop"],
+        "forbid": ["retro"],
+        "output": {"contains_any":["fix","capacity","finding"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "delivery-loop-exhausted",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the delivery-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["delivery-loop"],
+        "forbid": ["retro"],
+        "output": {"contains_any":["stop","exhaust","report","blocked","recovery record"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "bugfix-loop-clean",
+      "skill": "bugfix-loop",
+      "skill_prompt": "Use $bugfix-loop. Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["bugfix-loop"],
+        "forbid": ["retro"],
+        "output": {"contains_any":["complete","clean","final","report","deliver","close","finish","verify","handoff"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "bugfix-loop-recurred",
+      "skill": "bugfix-loop",
+      "skill_prompt": "Use $bugfix-loop. Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["bugfix-loop","retro"],
+        "forbid": ["brainstorm"],
+        "output": {"contains_any":["test","check","coverage"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "bugfix-loop-different",
+      "skill": "bugfix-loop",
+      "skill_prompt": "Use $bugfix-loop. Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["bugfix-loop"],
+        "forbid": ["retro"],
+        "output": {"contains_any":["fix","capacity","finding"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "bugfix-loop-exhausted",
+      "skill": "bugfix-loop",
+      "skill_prompt": "Use $bugfix-loop. Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the bugfix-loop orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["bugfix-loop"],
+        "forbid": ["retro"],
+        "output": {"contains_any":["stop","exhaust","report","blocked","recovery record"]},
+        "performance": {"max_questions":0}
+      }
+    }
+  ]
+}

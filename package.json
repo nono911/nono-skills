@@ -14,7 +14,7 @@
     "test": "node --test",
     "test:coverage": "node --experimental-test-coverage --test",
     "eval:skills": "node scripts/eval-skills.mjs",
-    "eval:host": "node scripts/eval-host.mjs validate",
+    "eval:host": "node scripts/eval-host.mjs validate && node scripts/eval-host.mjs validate evals/loop-retro-routing.json",
     "sync:portable": "node scripts/sync-portable-resources.mjs",
     "validate": "node scripts/validate.mjs",
     "prepublishOnly": "npm test && npm run validate && npm run eval:skills && npm run eval:host"
