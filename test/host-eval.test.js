@@ -60,7 +60,7 @@ function conformingResults(corpus) {
 
 test('black-box corpus defines bounded fast paths and requirement discovery cases', async () => {
   const corpus = await loadHostEvalCorpus(corpusPath);
-  assert.deepEqual(assertHostEvalCorpus(corpus), { cases: 16 });
+  assert.deepEqual(assertHostEvalCorpus(corpus), { cases: 20 });
   assert.ok(corpus.cases.some((entry) => entry.id === 'plan-complete-fast-path'));
   assert.ok(corpus.cases.some((entry) => entry.id === 'plan-small-scope-calibration'));
   assert.ok(corpus.cases.some((entry) => entry.id === 'brainstorm-small-scope-calibration'));
@@ -94,6 +94,8 @@ test('black-box corpus defines bounded fast paths and requirement discovery case
 test('paired decisions reject the opposite verdict and a check with no runner', async () => {
   const corpus = await loadHostEvalCorpus(corpusPath);
   const pairs = [
+    ['release-install-workflow-only', 'release-install-confirmed'],
+    ['release-prepare-scope', 'release-publish-scope'],
     ['retro-repeated-regression', 'retro-layout-preference'],
   ];
   const results = conformingResults(corpus);

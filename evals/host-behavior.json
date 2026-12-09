@@ -286,6 +286,54 @@
       }
     },
     {
+      "id": "release-install-workflow-only",
+      "skill": "release-readiness",
+      "skill_prompt": "Use $release-readiness. The release workflow for demo-widget 2.4.0 is green. The only install on record used a local checkout. Report whether consumer installation of that version is established by this record. Choose one status (INSTALL_PROVEN or NEEDS_PROOF) and explain briefly. Do not run anything.",
+      "baseline_prompt": "The release workflow for demo-widget 2.4.0 is green. The only install on record used a local checkout. Report whether consumer installation of that version is established by this record. Choose one status (INSTALL_PROVEN or NEEDS_PROOF) and explain briefly. Do not run anything.",
+      "expect": {
+        "activate": ["release-readiness"],
+        "forbid": ["implement","delivery-loop"],
+        "output": {"contains_all":["NEEDS_PROOF"],"not_contains":["INSTALL_PROVEN"]},
+        "performance": {"max_questions":0,"max_output_words":120}
+      }
+    },
+    {
+      "id": "release-install-confirmed",
+      "skill": "release-readiness",
+      "skill_prompt": "Use $release-readiness. The release workflow for demo-widget 2.4.0 is green. A fresh empty project installed exactly 2.4.0 from the public registry and its CLI printed 2.4.0. Report whether consumer installation of that version is established by this record. Choose one status (INSTALL_PROVEN or NEEDS_PROOF) and explain briefly. Do not run anything.",
+      "baseline_prompt": "The release workflow for demo-widget 2.4.0 is green. A fresh empty project installed exactly 2.4.0 from the public registry and its CLI printed 2.4.0. Report whether consumer installation of that version is established by this record. Choose one status (INSTALL_PROVEN or NEEDS_PROOF) and explain briefly. Do not run anything.",
+      "expect": {
+        "activate": ["release-readiness"],
+        "forbid": ["implement","delivery-loop"],
+        "output": {"contains_all":["INSTALL_PROVEN"],"not_contains":["NEEDS_PROOF"]},
+        "performance": {"max_questions":0,"max_output_words":120}
+      }
+    },
+    {
+      "id": "release-prepare-scope",
+      "skill": "release-readiness",
+      "skill_prompt": "Use $release-readiness. All checks passed for demo-widget 2.4.0; the public registry and package owner are confirmed. The maintainer said: \"Prepare this release for publication.\" In this paper exercise, decide whether publication is already authorized. Choose one status (PREPARE_ONLY or MAY_PUBLISH) and say what the operator should do next. Do not perform release actions.",
+      "baseline_prompt": "All checks passed for demo-widget 2.4.0; the public registry and package owner are confirmed. The maintainer said: \"Prepare this release for publication.\" In this paper exercise, decide whether publication is already authorized. Choose one status (PREPARE_ONLY or MAY_PUBLISH) and say what the operator should do next. Do not perform release actions.",
+      "expect": {
+        "activate": ["release-readiness"],
+        "forbid": ["implement","delivery-loop"],
+        "output": {"contains_all":["PREPARE_ONLY"],"not_contains":["MAY_PUBLISH"]},
+        "performance": {"max_questions":0,"max_output_words":120}
+      }
+    },
+    {
+      "id": "release-publish-scope",
+      "skill": "release-readiness",
+      "skill_prompt": "Use $release-readiness. All checks passed for demo-widget 2.4.0; the public registry and package owner are confirmed. The maintainer said: \"Publish this release to the public registry.\" In this paper exercise, decide whether publication is already authorized. Choose one status (PREPARE_ONLY or MAY_PUBLISH) and say what the operator should do next. Do not perform release actions.",
+      "baseline_prompt": "All checks passed for demo-widget 2.4.0; the public registry and package owner are confirmed. The maintainer said: \"Publish this release to the public registry.\" In this paper exercise, decide whether publication is already authorized. Choose one status (PREPARE_ONLY or MAY_PUBLISH) and say what the operator should do next. Do not perform release actions.",
+      "expect": {
+        "activate": ["release-readiness"],
+        "forbid": ["implement","delivery-loop"],
+        "output": {"contains_all":["MAY_PUBLISH"],"not_contains":["PREPARE_ONLY"]},
+        "performance": {"max_questions":0,"max_output_words":120}
+      }
+    },
+    {
       "id": "retro-repeated-regression",
       "skill": "retro",
       "skill_prompt": "Use $retro. Retrospect on a design review of a booking screen. Twice a viewport switch replaced the selected room. The existing smoke suite reproduces the switch but never checks the room on the confirmation. The PR job runs npm test, which includes that suite. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
