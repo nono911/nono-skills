@@ -6,6 +6,13 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.22.0 — 2026-12-09
+
+- Delivery and bugfix loops now call `retro` once per run when a fresh observation confirms the same symptom after an attempted fix. Clean runs, different findings, and budget exhaustion alone do not trigger it. A scoped regression test needs no new approval during an authorized fix; changes to shared rules still do.
+- `implement` checks the final user-visible result across view changes. When remediation is authorized, `retro` turns repeatable mistakes into checks that fail on the defect and pass on the fix. A browser CI job exercises the pickup journey in both directions.
+- Host evaluation adds cases for post-fix recurrence, consumer install evidence, and the difference between preparing and authorizing publication.
+- No controller migration is required. To roll back the workflow guidance, reinstall the pack pinned to `0.21.0`.
+
 ## 0.21.0 — 2026-12-04
 
 - Launch a trusted local Design Studio from its originating Codex chat with `node start.mjs --chat`. Send a single pin immediately, or save several and queue only the checked pins. Offline boards still do not send feedback.
