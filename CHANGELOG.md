@@ -6,6 +6,13 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.23.0 — 2026-12-16
+
+- New `journey-review` turns sanitized screenshots from a running UI into a branching review map. Compare matching states, follow retries and export a separate clickable user guide. Missing paths stay visible as gaps; screenshots alone do not establish a QA verdict.
+- `delivery-loop` now requests one journey review after final QA for changed multi-step UI or consequential branches. Cosmetic, single-state and non-UI changes skip it.
+- Design Studio supports replies on the original pinned message and protects pending follow-ups across reloads and tabs. Compatible FigCraft installations can open native mockups and reviews; HTML remains available. Live comments are opt-in, and journey evidence is read-only.
+- Export existing notes and preserve artboards before rebuilding Studio projects with the updated builder. No controller migration is required. To roll back, pin `0.22.0` and rebuild the viewer with that version.
+
 ## 0.22.0 — 2026-12-09
 
 - Delivery and bugfix loops now call `retro` once per run when a fresh observation confirms the same symptom after an attempted fix. Clean runs, different findings, and budget exhaustion alone do not trigger it. A scoped regression test needs no new approval during an authorized fix; changes to shared rules still do.
