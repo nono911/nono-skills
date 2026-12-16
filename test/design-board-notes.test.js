@@ -6,11 +6,22 @@ import vm from 'node:vm';
 const helper = readFileSync(new URL('../plugin/skills/design-board/assets/review-notes.js', import.meta.url), 'utf8');
 function host() {
   const disk = new Map();
-  const context = vm.createContext({ localStorage: { getItem: k => disk.get(k), setItem: (k,v) => disk.set(k,v) } });
+  const context = vm.createContext({ localStorage: { getItem: k => disk.get(k) ?? null, setItem: (k,v) => disk.set(k,v) } });
   vm.runInContext(helper, context);
   return () => context.reviewNotes('queue');
 }
 const pin = { screen: 'returns', title: 'Returns', action: 'reason', label: 'Why?', x: .3, y: .6, text: 'Where is the reason?' };
+
+test('stale tabs rebase new pins and thread changes before saving or exporting',()=>{
+  const open=host(),a=open(),b=open();
+  const first=a.add(pin),second=b.add({...pin,text:'other'});
+  assert.notEqual(first,second);
+  a.reply(first,{key:'alpha',author:'reviewer',text:'A'});
+  b.reply(first,{key:'beta',author:'reviewer',text:'B'});
+  a.setReview(first,'agreed','Keep');
+  assert.equal(b.export(),open().export());
+  assert.deepEqual(JSON.parse(b.export()).notes.map(n=>[n.text,n.replies?.length]),[[pin.text,2],['other',undefined]]);
+});
 
 test('an id-addressed pin keeps its target type on reply and interchange',()=>{
   const db=host()(),id=db.add({...pin,targetBy:'id',action:'save',record:'WO-1047'});

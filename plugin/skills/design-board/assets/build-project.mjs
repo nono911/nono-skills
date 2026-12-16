@@ -3,7 +3,7 @@ import path from 'node:path';
 import {readFile,writeFile,copyFile,mkdir,realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url));
-const assets=['build-project.mjs','studio-shell.html','studio-runtime.js','canvas-camera.js','review-notes.js','serve-review.mjs','chat-handoff.mjs'];
+const assets=['build-project.mjs','studio-shell.html','studio-runtime.js','review-delivery.js','canvas-camera.js','review-notes.js','serve-review.mjs','chat-handoff.mjs','studio-reply.mjs'];
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function compose(dir,id){
  if(!/^[-a-z0-9]{1,80}$/.test(id))throw Error('Expected a stable ASCII board ID');
@@ -14,11 +14,11 @@ export async function compose(dir,id){
   if(typeof f.file!=='string'||!/^([\p{L}\p{N}_ -]+)\.dc\.html$/u.test(f.file)||seen.has(f.file)||![f.x,f.y,f.w,f.h].every(Number.isFinite)||Math.min(f.w,f.h)<=0)throw Error('Invalid artboard: '+f.file);
   seen.add(f.file);const src=await realpath(path.join(root,f.file));if(path.dirname(src)!==root)throw Error('Artboard outside project');
   const html=await readFile(src,'utf8'),title=f.title||f.file,board=f.file.slice(0,-8);
-  frames.push('<section data-screen="'+escape(board)+'" data-title="'+escape(title)+'" data-width="'+f.w+'" data-px="'+f.x+'" data-py="'+f.y+'" data-height="'+f.h+'"'+(f.decision?' data-decision="'+escape(f.decision)+'"':'')+'><iframe title="'+escape(title)+'" style="display:block;border:0;width:100%;height:'+f.h+'px" srcdoc="'+escape(html)+'"></iframe></section>');
+  frames.push('<section data-screen="'+escape(board)+'" data-board-title="'+escape(typeof manifest.title==='string'?manifest.title:'')+'" data-title="'+escape(title)+'" data-width="'+f.w+'" data-px="'+f.x+'" data-py="'+f.y+'" data-height="'+f.h+'"'+(f.decision?' data-decision="'+escape(f.decision)+'"':'')+'><iframe title="'+escape(title)+'" style="display:block;border:0;width:100%;height:'+f.h+'px" srcdoc="'+escape(html)+'"></iframe></section>');
  }
  if(!seen.has('Main.dc.html'))throw Error('Missing Main.dc.html artboard');
  for(const n of manifest.annotations||[])if(Number.isFinite(n.x)&&Number.isFinite(n.y)&&typeof n.text==='string')frames.push('<div class="ds-annotation" style="position:absolute;left:'+n.x+'px;top:'+n.y+'px">'+escape(n.text)+'</div>');
- const [shell,...js]=await Promise.all(['studio-shell.html','review-notes.js','canvas-camera.js','studio-runtime.js'].map(n=>readFile(path.join(here,n),'utf8')));
+ const [shell,...js]=await Promise.all(['studio-shell.html','review-notes.js','review-delivery.js','canvas-camera.js','studio-runtime.js'].map(n=>readFile(path.join(here,n),'utf8')));
  return shell.replace('data-studio-id=""','data-studio-id="'+id+'"').replace(/<!--(BOARD|PRODUCT|RUNTIME)-->/g,(_,k)=>({BOARD:'<!-- nono-studio:'+id+' -->',PRODUCT:frames.join('\n'),RUNTIME:'<script>\n'+js.join('\n')+'\n</script>'}[k]));
 }
 async function ownWrite(dest,content,mark){

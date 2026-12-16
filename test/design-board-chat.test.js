@@ -3,7 +3,49 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {bindChat,chatOutbox} from '../plugin/skills/design-board/assets/chat-handoff.mjs';
+import {bindChat,chatOutbox,replyChannel} from '../plugin/skills/design-board/assets/chat-handoff.mjs';
+import {randomUUID} from 'node:crypto';
+
+test('read-only receipt recovery never queues, and a restarted channel reports lost return tickets',async t=>{
+ const dir=await store(t),sent=[],binding={id:'A',send:async m=>sent.push(m)};
+ const start=()=>chatOutbox(binding,'sample','/board',dir,replyChannel('A',4321));
+ const queue=start(),request={destination:'A',pins:[{...note(1),pinUid:randomUUID()}]};
+ assert.equal((await queue(request,'status')).status,404);
+ assert.equal(sent.length,0);
+ const ack=await queue(request);
+ assert.deepEqual(await queue(request,'status'),ack);
+ const replay=await start()(request,'status');
+ assert.equal(replay.body.queued,true);
+ assert.deepEqual(replay.body.tickets,[null]);
+ assert.equal(sent.length,1);
+});
+test('identical first pins from different browser stores do not share a reply',async t=>{
+ const sent=[],channel=replyChannel('A',4321);
+ const queue=chatOutbox({id:'A',send:async m=>sent.push(m)},'sample','/board',await store(t),channel);
+ const post=pinUid=>queue({destination:'A',pins:[{...note(1),pinUid}]});
+ const first=randomUUID(),a=await post(first),b=await post(randomUUID());
+ assert.notDeepEqual(a.body.tickets,b.body.tickets);
+ assert.deepEqual((await post(first)).body,a.body);
+ assert.equal(sent.length,2);
+});
+test('each queued revision has one thread-bound answer, independent of batch order and receipt replay',async t=>{
+ const dir=await store(t),sent=[],channel=replyChannel('A',12345);
+ const queue=chatOutbox({id:'A',send:async msg=>sent.push(JSON.parse(msg.split('\n')[1]))},'sample','/board',dir,channel);
+ const post=(...pins)=>queue({destination:'A',pins});
+ const first=(await post(note(1),note(2))).body;
+ const again=(await post(note(2),note(1))).body;
+ assert.equal(sent.length,1);assert.deepEqual(again.tickets,[...first.tickets].reverse());
+ const [a,b]=first.tickets;
+ const ticket=sent[0].pins[1].replyTicket;
+ assert.notEqual(a,b);assert.notEqual(ticket,b);
+ assert.equal(channel.submit({thread:'B',ticket,answer:'Wrong chat'}),false);
+ assert.equal(channel.submit({thread:'A',ticket:b,answer:'Read key'}),false);
+ assert.equal(channel.submit({thread:'A',ticket,answer:'Correct'}),true);
+ assert.equal(channel.submit({thread:'A',ticket,answer:'Changed'}),false);
+ assert.deepEqual(channel.read([a,b]),[{ticket:b,answer:'Correct'}]);
+ const follow=(await post({...note(2),replyOffset:0,replies:[{key:'r',author:'reviewer',text:'More'}]})).body.tickets[0];
+ assert.notEqual(follow,b);assert.deepEqual(channel.read([follow]),[]);
+});
 const note=pin=>({pin,board:'sample',screen:'Queue',record:'WO-42',label:'Save',component:'save',feedback:'request '+pin});
 async function store(t){const dir=await mkdtemp(path.join(tmpdir(),'studio-ledger-'));t.after(()=>rm(dir,{recursive:true,force:true}));return dir}
 test('a new outbox replays the receipt, not the send; uncertain outcomes survive restart',async t=>{

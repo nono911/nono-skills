@@ -1,32 +1,143 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design Studio</title><!--BOARD-->
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design Studio</title><!--BOARD-->
 <style>
-html,body{margin:0;height:100%;overflow:hidden}#ds{height:100dvh;display:grid;grid-template-rows:48px minmax(0,1fr);color:#282530;font:14px/1.45 system-ui,sans-serif;background:white}
-#ds-head,#ds-tools,#ds-inspector,#ds-dialog,#ds-select{box-sizing:border-box;font:14px/1.45 system-ui,sans-serif}
-#ds-head{display:flex;align-items:center;justify-content:space-between;background:#fff;color:#242527;padding:0 14px;border-bottom:1px solid #dedfe1}#ds-head small{color:#636971;font-weight:450}#ds-panel{display:flex;align-items:center;gap:6px}#ds-panel svg{width:17px}
-.ds-btn{cursor:pointer;border:0;border-radius:7px;background:#f0f1f3;color:#2a2d32;font:inherit;padding:6px 9px}.ds-btn:hover{background:#e6e8eb}.ds-btn:focus-visible,#ds textarea:focus-visible,#ds-select:focus-visible{outline:2px solid #2463bc;outline-offset:2px}
-#ds-main{position:relative;min-height:0;display:flex}#ds-view{position:relative;overflow:hidden;min-width:0;flex:1;touch-action:none;background:#efedf1 radial-gradient(#c9c4ce 1px,transparent 1px) 0 0/18px 18px}
-#ds-world{position:absolute;top:0;left:0;transform-origin:0 0}#ds-world>[data-screen]{position:absolute;box-sizing:border-box;background:white;box-shadow:0 2px 7px #3b324229;outline:1px solid #d4ceda}
-#ds-world>[data-screen]::before{content:attr(data-title);position:absolute;bottom:calc(100% + 6px);left:0;font:600 16px/1.25 system-ui;color:#514457;white-space:nowrap}
-#ds-view[data-mode=hand]{cursor:grab}#ds-view[data-mode=comment] [data-key]{cursor:crosshair}#ds-view[data-mode=comment] [data-key]:hover,.ds-hit{outline:3px solid #8950c4!important;outline-offset:-2px}
-#ds-tools,#ds-select,#ds-zoom-menu{position:absolute;z-index:3;background:#fff;color:#232528;border:1px solid #0002;border-radius:14px;box-shadow:0 2px 5px #1318200d,0 8px 22px #13182012}
-#ds-tools{display:flex;align-items:center;gap:2px;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:5px}
-.ds-icon{width:21px;height:21px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+html,body{margin:0;height:100%;overflow:hidden}
+#ds{
+ --ink:#202126;--muted:#696d76;--line:#e8e9ec;--soft:#f4f5f7;--blue:#1465e4;--tint:#eaf2ff;
+ --float:0 0 0 1px #1018280d,0 2px 5px #10182809,0 8px 24px #1018280a;
+ --gap:16px;--base:max(20px,env(safe-area-inset-bottom));
+ height:100dvh;color:var(--ink);background:#f3f4f6 radial-gradient(#d9dce2 .8px,transparent 1px) 0 0/22px 22px;
+ font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",system-ui,sans-serif;
+}
+#ds [hidden]{display:none!important}
+#ds-main{position:relative;display:flex;height:100%}
+#ds-view{position:relative;overflow:hidden;min-width:0;flex:1;touch-action:none}
+#ds-world{position:absolute;top:0;left:0;transform-origin:0 0}
+#ds-world>[data-screen]{position:absolute;box-sizing:border-box;background:white;box-shadow:0 3px 14px #17203912;outline:1px solid #1524460c}
+#ds-world>[data-screen]::before{content:attr(data-title);position:absolute;bottom:calc(100% + 6px);left:0;font:500 clamp(10px,var(--caption,16px),48px)/1.35 system-ui;color:#565b65;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#ds-view:not([data-mode=play]) iframe{pointer-events:none}
+.ds-annotation{white-space:pre-wrap;pointer-events:none}
+#ds-view[data-mode=hand]{cursor:grab}
+#ds-view[data-mode=hand]:active{cursor:grabbing}
+#ds-view[data-mode=comment] .art{cursor:crosshair}
+#ds-view[data-mode=comment] [data-key]:hover,.ds-hit{outline:3px solid #8950c4!important;outline-offset:-2px}
+#ds-head,#ds-inspector,#ds-tools,#ds-dialog,#ds-layers,#ds-zoom-menu{
+ box-sizing:border-box;background:white;border-radius:16px;box-shadow:var(--float)
+}
+.ds-btn,#ds-select{appearance:none;border:none;font:inherit;color:inherit;background:transparent;cursor:pointer;border-radius:9px;min-height:34px;padding:6px 10px}
+.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ds-btn:not(:disabled):hover{background:var(--soft)}
+.ds-btn:focus-visible,#ds textarea:focus-visible,#ds-select:focus-visible,#ds-view>.pin:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ds-btn:disabled{opacity:.5;cursor:default}
+.ds-icon{width:20px;height:20px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+#ds-head{position:absolute;z-index:3;top:var(--gap);left:var(--gap);display:flex;align-items:center;gap:10px;padding:6px 7px 6px 12px;max-width:calc(100% - 94px);border-radius:14px}
+#ds-logo{width:26px;height:26px;flex:none}
+#ds-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw}
+#ds-nav{min-width:0;position:relative;border-left:1px solid var(--line);padding-left:7px}
+#ds-nav>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:17px;pointer-events:none;color:var(--muted)}
+#ds-select{display:block;font-size:13px;font-weight:500;max-width:min(220px,100%);padding:6px 31px 6px 32px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23555760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+#ds-select:hover{background-color:var(--soft)}
+#ds-tools,#ds-layers{position:absolute;z-index:3;display:flex;align-items:center;gap:3px;left:50%;bottom:var(--base);transform:translateX(-50%);padding:6px}
+#ds-tools .ds-btn{min-width:40px;min-height:40px;padding:0 8px;border-radius:10px}
 #ds-tools [data-tool=select] .ds-icon{fill:currentColor}
-#ds-selection{position:absolute;z-index:1;pointer-events:none;box-sizing:border-box;outline:2px solid #2474da;box-shadow:inset 0 0 0 1px #fff9}
-#ds-layers{position:absolute;z-index:3;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);box-sizing:border-box;display:flex;align-items:center;gap:3px;padding:4px 5px 4px 12px;background:white;border:1px solid #0002;border-radius:12px;box-shadow:0 3px 14px #13182016;white-space:nowrap}#ds-layers>span{overflow:hidden;text-overflow:ellipsis;max-width:160px;font-size:13px}#ds-layers button{flex:none;min-height:36px;background:transparent}#ds-layers button:disabled{opacity:.35}#ds-layers button:not(:disabled):hover{background:#eff3f9}
-@media(max-width:700px){#ds-layers button{min-height:44px}}
-#ds-tools .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;min-height:40px;padding:0 9px;border-radius:9px;background:transparent;color:#242629}
-#ds-tools .ds-btn:hover{background:#f0f1f3}#ds-tools .ds-btn[aria-pressed=true]{background:#e7effd;color:#195ab1}
-#ds-tools [data-tool=play]{margin-left:9px;position:relative}#ds-tools [data-tool=play]::before{content:"";position:absolute;width:1px;height:21px;background:#dedfe1;left:-6px}
-#ds-zoom{min-width:4ch;text-align:right;font:550 14px/1 system-ui;font-variant-numeric:tabular-nums}#ds-zoom-control .ds-icon{width:14px;color:#676c73}
-#ds-zoom-menu{bottom:calc(100% + 7px);right:0;width:174px;padding:5px}#ds-zoom-menu .ds-btn{width:100%;justify-content:flex-start;gap:13px;padding:0 11px}#ds-zoom-menu .ds-icon,#ds-zoom-menu button>span:first-child{width:18px;font-size:12px;text-align:center}#ds-zoom-menu button:first-child{margin-bottom:4px}
-#ds-select{top:12px;left:12px;max-width:68%;appearance:none;padding:8px 33px 8px 13px;border-radius:10px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23676c73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 10px center / 14px no-repeat}
-@media(pointer:coarse),(max-width:700px){#ds-tools .ds-btn{min-width:44px;min-height:44px}}
-#ds-inspector{width:244px;flex:none;background:white;padding:14px;overflow:auto;border-left:1px solid #ddd8e0}#ds-inspector h2{margin:5px 0;font-size:17px}#ds-inspector p{margin:6px 0;color:#635e69}#ds-threads button{display:block;text-align:left;width:100%;margin-top:5px;overflow-wrap:anywhere}
-#ds-dialog{position:absolute;z-index:5;width:min(310px,calc(100% - 12px));max-height:75%;overflow:auto;background:#fff;color:#27232c;border:1px solid #d4cbdc;border-radius:12px;box-shadow:0 8px 24px #27173929;padding:12px}
-#ds-dialog header{display:flex;justify-content:space-between;align-items:center}#ds-dialog p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}#ds-dialog textarea{box-sizing:border-box;width:100%;margin:8px 0;padding:8px;font:inherit}#ds-dialog button{margin-right:4px}#ds-view>.pin{position:absolute;z-index:2;transform:translate(-50%,-50%);border:2px solid white;border-radius:12px 12px 12px 2px;background:#704398;color:white;padding:2px 7px;cursor:pointer}
-#ds [hidden]{display:none!important}#ds-msg{position:absolute;bottom:62px;left:8px;max-width:85%;color:white;background:#36313c;padding:5px;z-index:5}#ds-msg:empty{display:none}
-.ds-note-row{display:flex;align-items:center;gap:6px}.ds-note-row input{flex:none;width:18px;height:18px}.ds-note-row small{display:block;color:#49604f}#ds-dialog .ds-primary,#ds-send-batch{background:#205caa;color:white}#ds-dialog .ds-primary:disabled,#ds-send-batch:disabled{background:#e8edf4;color:#566270}#ds-dialog button{margin-bottom:4px}
-@media(max-width:700px){#ds-inspector{position:absolute;right:0;top:0;bottom:0;z-index:6;width:min(265px,88%);box-shadow:-4px 0 16px #31253622}#ds-head small{display:none}}
-#ds-view:not([data-mode=play]) iframe{pointer-events:none}.ds-annotation{white-space:pre-wrap;pointer-events:none}
-</style></head><body data-bridge="" data-studio-id=""><div id="ds"><div id="ds-head"><strong>Design Studio <small id="ds-title"></small></strong><button class="ds-btn" id="ds-panel">รีวิวแบบ</button></div><div id="ds-main"><div id="ds-view"><div id="ds-world"><!--PRODUCT--></div><select id="ds-select" class="canvas-nav" aria-label="เลือกอาร์ตบอร์ด"><option value="">ภาพรวมทุกจอ</option></select><div id="ds-tools" class="toolbar" role="toolbar" aria-label="เครื่องมือผืนงาน"></div><div id="ds-dialog" class="bubble" role="dialog" aria-label="เธรดความคิดเห็น" hidden></div><div id="ds-msg" role="status"></div></div><aside id="ds-inspector"><h2>รีวิวแบบ</h2><p id="ds-summary"></p><div id="ds-decisions"></div><button class="ds-btn" id="ds-general">ถามเรื่องภาพรวม</button><div id="ds-threads"></div><p id="ds-channel"></p></aside></div></div><!--RUNTIME--></body></html>
+#ds-tools .ds-btn[aria-pressed=true]{background:var(--blue);color:white}
+#ds-tools [data-tool=play]{margin-left:11px;position:relative}
+#ds-tools [data-tool=play]::before{content:"";position:absolute;width:1px;height:20px;background:var(--line);left:-8px}
+#ds-zoom{min-width:4ch;text-align:right;font:550 14px/1 system-ui;font-variant-numeric:tabular-nums}
+#ds-zoom-control .ds-icon{width:16px;color:var(--muted)}
+#ds-zoom-menu{position:absolute;bottom:calc(100% + 9px);right:0;width:174px;padding:5px}
+#ds-zoom-menu .ds-btn{width:100%;justify-content:flex-start;gap:13px;padding:0 11px}
+#ds-zoom-menu .ds-icon,#ds-zoom-menu button>span:first-child{width:18px;font-size:12px;text-align:center}
+#ds-tools:has(#ds-zoom-control[aria-expanded=true]){z-index:4}
+#ds-selection{position:absolute;z-index:1;pointer-events:none;box-sizing:border-box;outline:2px solid var(--blue);box-shadow:inset 0 0 0 1px #fff9}
+#ds-layers{bottom:calc(var(--base) + 65px);max-width:calc(100% - 20px);padding:4px 5px 4px 13px;border-radius:12px;white-space:nowrap}
+#ds-layers>span{overflow:hidden;text-overflow:ellipsis;max-width:160px;font-size:13px}
+#ds-layers button{flex:none;min-height:36px;padding:6px 8px}
+
+/* The same inspector is an inset rail on desktop and a drawer on touch. */
+#ds-panel{position:absolute;right:calc(var(--gap) + 10px);top:calc(var(--gap) + 9px);z-index:7;width:36px;height:36px;padding:0;color:#454951}
+#ds-panel[aria-expanded=false]{top:var(--gap);right:var(--gap);width:46px;height:46px;border-radius:14px;background:white;box-shadow:var(--float)}
+#ds-shade{display:none}
+#ds-inspector{width:282px;flex:none;margin:var(--gap) var(--gap) var(--gap) 0;display:flex;flex-direction:column;overflow:hidden}
+#ds-inspector h2{font-size:15px;margin:0;padding:0 18px;line-height:54px;border-bottom:1px solid var(--line)}
+#ds-scroll{overflow:auto;flex:1;overscroll-behavior:contain}
+#ds-scroll section{padding:16px 10px}
+#ds-scroll section+section,#ds-footer{border-top:1px solid var(--line)}
+#ds-scroll h3{display:flex;align-items:center;gap:7px;font-size:13px;margin:0 8px 10px;font-weight:600}
+#ds-scroll h3 span{color:var(--muted);font-size:12px;font-weight:500}
+#ds-scroll button,#ds-footer button{width:100%;justify-content:flex-start;text-align:left;font-size:13px}
+#ds-summary button{min-height:40px;padding:7px 9px;gap:10px}
+#ds-summary button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ds-summary small{margin-left:auto;font:11px/1.4 system-ui;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+#ds-summary svg,#ds-footer svg,#ds-general svg{width:17px;height:17px}
+#ds-summary button[aria-current=true]{background:var(--tint);color:#1359c2;font-weight:600}
+#ds-decisions button{padding:10px 12px;display:block;border-radius:11px;background:#f6f5fc;line-height:1.6;margin-top:6px;overflow-wrap:anywhere}
+#ds-decisions button:hover{background:#efecfd}
+#ds-decisions b{display:flex;align-items:center;gap:6px;margin-bottom:5px;color:#6751b1;font-weight:550;font-size:12px}
+#ds-decisions svg{width:15px;height:15px;flex:none}
+#ds-threads p{margin:0;color:var(--muted);font-size:13px;padding:2px 8px 12px}
+#ds-threads .ds-btn{display:block;overflow-wrap:anywhere;line-height:1.5;padding:9px 8px}
+#ds-threads .ds-btn b{display:block;margin-bottom:4px;font-weight:550;color:#175cbe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ds-general{border:1px solid #dedfe4;font-weight:500;justify-content:center!important;margin-top:4px}
+#ds-footer{padding:10px}
+#ds-channel{display:flex;align-items:center;margin:6px 9px;font-size:12px;color:var(--muted);gap:8px;overflow-wrap:anywhere}
+#ds-channel:before{content:'';width:7px;height:7px;border-radius:50%;background:#989da8;flex:none}
+#ds-channel[data-connected]::before{background:#10a271}
+.ds-note-row{display:flex;align-items:center;gap:4px}
+.ds-note-row input{flex:none;width:16px;height:16px;accent-color:var(--blue)}
+.ds-note-row small{display:block;color:#227759}
+#ds-dialog{position:absolute;z-index:5;width:min(330px,calc(100% - 16px));max-height:78%;overflow:auto;padding:14px;overflow-wrap:anywhere;box-shadow:0 0 0 1px #0001,0 12px 40px #17213c25}
+#ds-dialog{display:flex;flex-direction:column}
+#ds-dialog>:not(.ds-history){flex:none}
+#ds-dialog .ds-history{overflow:auto;min-height:48px;overscroll-behavior:contain;touch-action:pan-y}
+#ds-dialog .ds-actions{display:flex;flex-wrap:wrap;gap:3px}
+#ds-dialog header{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#ds-dialog header button{font-size:22px;line-height:1;color:var(--muted)}
+#ds-dialog p{margin:8px 0;white-space:pre-wrap}
+#ds-dialog p[data-reply-to]{margin:4px 0 14px 10px;padding:8px 10px;border-radius:10px;background:#eef4ff;color:#193e73}
+#ds-dialog textarea{box-sizing:border-box;width:100%;margin:8px 0;padding:10px 12px;font:inherit;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;resize:vertical}
+#ds-dialog button{font-size:13px;margin-right:3px}
+#ds-view>.pin{position:absolute;z-index:2;transform:translate(-50%,-50%);border:2px solid white;border-radius:18px 18px 18px 4px;background:var(--blue);color:white;min-width:32px;min-height:32px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px #14244830}
+#ds-dialog .ds-primary,#ds-threads #ds-send-batch{background:var(--blue);color:white}
+#ds-msg{position:absolute;bottom:86px;left:8px;max-width:85%;color:white;background:#272932;border-radius:10px;padding:9px 14px;z-index:5}
+#ds-msg:empty{display:none}
+@media(pointer:coarse),(max-width:700px){
+ #ds-tools .ds-btn,#ds-layers button,#ds-dialog button,#ds-scroll button,#ds-footer button{min-width:44px;min-height:44px}
+}
+@media(max-width:700px){
+ #ds{--gap:10px}
+ #ds-inspector{position:absolute;right:0;top:0;bottom:0;z-index:6;width:min(300px,90%)}
+ #ds-panel[aria-expanded=true]+#ds-shade{display:block;position:absolute;inset:0;background:#19223824;z-index:5}
+ #ds-head{max-width:calc(100% - 78px);gap:7px;padding:3px 6px 3px 10px}
+ #ds-title{max-width:26vw;flex:none;font-size:13px}
+ #ds-logo{width:22px}
+ #ds-nav{padding-left:4px}
+ #ds-nav>svg{display:none}
+ #ds-select{height:40px;padding-left:7px}
+ #ds-tools{gap:1px}
+ #ds-panel{width:44px;right:var(--gap);height:44px;top:calc(var(--gap) + 5px)}
+}
+</style>
+</head><body data-bridge="" data-studio-id=""><div id="ds"><div id="ds-main">
+<div id="ds-view">
+ <div id="ds-world"><!--PRODUCT--></div>
+ <header id="ds-head" class="canvas-nav">
+  <svg id="ds-logo" viewBox="0 0 28 28" aria-label="Design Studio" role="img"><path fill="#91bdff" d="M1 8 14 1l13 7-13 7Z"/><path fill="#3179fa" d="m1 14 13-7 13 7-13 7Z"/><path fill="#153675" d="m1 20 13-7 13 7-13 7Z"/></svg>
+  <strong id="ds-title"></strong>
+  <div id="ds-nav"><select id="ds-select" class="canvas-nav" aria-label="เลือกอาร์ตบอร์ด"><option value="">ภาพรวมทุกจอ</option></select></div>
+ </header>
+ <div id="ds-tools" class="toolbar" role="toolbar" aria-label="เครื่องมือผืนงาน"></div>
+ <div id="ds-dialog" class="bubble" role="dialog" aria-label="เธรดความคิดเห็น" hidden></div>
+ <div id="ds-msg" role="status"></div>
+</div>
+<button class="ds-btn" id="ds-panel"></button>
+<div id="ds-shade" aria-hidden="true"></div>
+<aside id="ds-inspector">
+ <h2>รีวิวแบบ</h2>
+ <div id="ds-scroll">
+  <section><h3>อาร์ตบอร์ด <span id="ds-count"></span></h3><nav id="ds-summary" aria-label="อาร์ตบอร์ด"></nav></section>
+  <section hidden><h3>ประเด็นรีวิว</h3><div id="ds-decisions"></div></section>
+  <section><h3>ความคิดเห็น <span id="ds-total"></span></h3><div id="ds-threads"></div><button class="ds-btn" id="ds-general">ถามเรื่องภาพรวม</button></section>
+ </div>
+ <footer id="ds-footer"><p id="ds-channel"></p></footer>
+</aside></div></div><!--RUNTIME--></body></html>

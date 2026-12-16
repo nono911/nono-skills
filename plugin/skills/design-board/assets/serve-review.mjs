@@ -4,13 +4,14 @@ import {randomBytes} from 'node:crypto';
 import {readFile,mkdtemp,rm,writeFile,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {bindChat,chatOutbox} from './chat-handoff.mjs';
+import {bindChat,chatOutbox,replyChannel} from './chat-handoff.mjs';
 const [page,board,portText]=process.argv.slice(2),port=Number(portText);
 if(!page||!board||!Number.isInteger(port)||port<1024||port>65535)throw Error('Usage: node serve-review.mjs <trusted-board.html> <board-id> <local-port>');
 const host='127.0.0.1',origin='http://'+host+':'+port,token=randomBytes(32).toString('hex');
 const root=await realpath(path.dirname(path.resolve(page)));
 const portable=process.env.NONO_CANVAS_PROJECT==='1';
-const binding=portable?await bindChat():null,queuePins=chatOutbox(binding,board,root);
+const binding=portable?await bindChat():null,channel=binding&&replyChannel(binding.id,port);
+const queuePins=chatOutbox(binding,board,root,undefined,channel);
 const schema={type:'object',additionalProperties:false,required:['answer','kind','value'],properties:{answer:{type:'string'},kind:{enum:['none','label','placeholder','padding','emphasis'],type:'string'},value:{type:'string'}}};
 let busy=false;
 async function run(payload){
@@ -29,10 +30,20 @@ http.createServer(async(req,res)=>{const reply=(code,type,data)=>{res.writeHead(
  const file=await realpath(path.join(root,key));if(!file.startsWith(runtime?root+path.sep+'_runtime'+path.sep:root+path.sep))return reply(403,'text/plain','denied');
  return reply(200,{js:'text/javascript',css:'text/css',html:'text/html',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'}[key.split('.').pop()],await readFile(file))
  }catch{return reply(404,'text/plain','not found')}}
- if(req.method!=='POST'||!['/ask','/chat'].includes(req.url))return reply(404,'text/plain','not found');
- if(req.headers.origin!==origin||req.headers['x-studio-key']!==token||req.headers['content-type']!=='application/json')return reply(403,'text/plain','denied');
- try{let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/chat'?64000:20000))return reply(413,'text/plain','thread too large')}
- const q=JSON.parse(body);if(req.url==='/chat'){const out=await queuePins(q);return reply(out.status,'application/json',JSON.stringify(out.body))}
+ if(req.method!=='POST'||!['/ask','/chat','/status','/answers','/reply'].includes(req.url))return reply(404,'text/plain','not found');
+ const fromAgent=req.url==='/reply';
+ if(req.headers['content-type']!=='application/json'||(fromAgent
+  ? !channel||req.headers.origin!==undefined
+  : req.headers.origin!==origin||req.headers['x-studio-key']!==token))return reply(403,'text/plain','denied');
+ const outbox=req.url==='/chat'||req.url==='/status';
+ try{let body='';req.setEncoding('utf8');for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(outbox||fromAgent?64000:20000))return reply(413,'text/plain','thread too large')}
+ const q=JSON.parse(body);if(outbox){const out=await queuePins(q,req.url==='/status'?'status':'send');return reply(out.status,'application/json',JSON.stringify(out.body))}
+ if(fromAgent)return channel.submit(q)?reply(204,'text/plain',''):reply(403,'text/plain','invalid reply');
+ if(req.url==='/answers'){
+  if(!channel||q?.destination!==binding.id||!Array.isArray(q.tickets)||q.tickets.length>100||
+   !q.tickets.every(key=>typeof key==='string'&&/^[a-f0-9]{64}$/.test(key)))return reply(400,'text/plain','invalid tickets');
+  return reply(200,'application/json',JSON.stringify({answers:channel.read(q.tickets)}));
+ }
  if(q?.thread?.board!==board||!Number.isSafeInteger(q.thread.pin)||typeof q.thread.feedback!=='string')return reply(400,'text/plain','invalid thread');
  if(busy)return reply(429,'text/plain','busy');busy=true;try{reply(200,'application/json',JSON.stringify(await run(q)))}finally{busy=false}
  }catch{reply(502,'text/plain','Codex could not answer')}
