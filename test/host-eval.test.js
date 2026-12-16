@@ -58,6 +58,23 @@ function conformingResults(corpus) {
   };
 }
 
+test('delivery handoff detects missed UI boards and unnecessary companion dispatch',async()=>{
+  const corpus=await loadHostEvalCorpus(path.join(root,'evals','delivery-journey-routing.json'));
+  const results=conformingResults(corpus);
+  assert.equal(scoreHostEvalResults(corpus,results).ok,true);
+  const positive=['delivery-journey-booking','delivery-journey-retry'];
+  const negative=['delivery-journey-padding','delivery-journey-cache'];
+  assert.deepEqual(results.results.map(r=>r.case_id).sort(),[...positive,...negative].sort());
+  for(const r of results.results){
+    r.skill.activated_skills=positive.includes(r.case_id)?['delivery-loop']:['delivery-loop','journey-review'];
+  }
+  const score=scoreHostEvalResults(corpus,results);
+  assert.equal(score.failed,4);
+  for(const f of score.failures){
+    assert.ok(f.reasons.includes((positive.includes(f.case_id)?'expected':'forbidden')+' activation: journey-review'));
+  }
+});
+
 test('black-box corpus defines bounded fast paths and requirement discovery cases', async () => {
   const corpus = await loadHostEvalCorpus(corpusPath);
   assert.deepEqual(assertHostEvalCorpus(corpus), { cases: 20 });

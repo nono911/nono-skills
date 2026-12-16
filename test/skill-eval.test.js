@@ -41,7 +41,7 @@ function perfectResults(corpus) {
 test('behavioral corpus covers every skill and activation category', async () => {
   const corpus = await loadSkillEvalCorpus(corpusPath);
   const summary = assertSkillEvalCorpus(corpus);
-  assert.deepEqual(summary, { skills: 24, cases: 120, categories: 5 });
+  assert.deepEqual(summary, { skills: 25, cases: 125, categories: 5 });
 
   for (const skill of canonicalSkillNames) {
     const categories = corpus.cases
@@ -60,6 +60,8 @@ test('behavioral corpus asserts the highest-risk neighboring skill boundaries', 
     ['review', 'security-review'],
     ['debug', 'bugfix-loop'],
     ['test', 'acceptance-verify'],
+    ['journey-review', 'design-board'],
+    ['journey-review', 'write-guide'],
     ['implement', 'fix-findings'],
     ['communicate-clearly', 'handoff'],
     ['communicate-clearly', 'write-guide'],
@@ -119,7 +121,7 @@ test('behavioral scorer accepts provider-neutral conforming results', async () =
   assert.deepEqual(
     { ok: score.ok, total: score.total, submitted: score.submitted,
       passed: score.passed, failed: score.failed, missing: score.missing },
-    { ok: true, total: 120, submitted: 120, passed: 120, failed: 0, missing: 0 },
+    { ok: true, total: 125, submitted: 125, passed: 125, failed: 0, missing: 0 },
   );
   assert.deepEqual(score.failures, []);
   assert.equal(score.activation.asserted_precision, 1);
@@ -214,7 +216,7 @@ test('behavioral eval CLI validates the corpus and scores captured host results'
   );
   assert.equal(
     validateOutput,
-    'Validated 120 behavioral cases across 24 skills and 5 categories.\n',
+    'Validated 125 behavioral cases across 25 skills and 5 categories.\n',
   );
 
   const corpus = JSON.parse(await readFile(corpusPath, 'utf8'));
@@ -227,7 +229,7 @@ test('behavioral eval CLI validates the corpus and scores captured host results'
       ['scripts/eval-skills.mjs', 'score', resultsPath],
       { cwd: root },
     );
-    assert.match(scoreOutput, /^Host: test-host 1\.0\.0; model test-model\.\nBehavioral eval: 120\/120 passed; 0 failed; 0 missing\.\n/);
+    assert.match(scoreOutput, /^Host: test-host 1\.0\.0; model test-model\.\nBehavioral eval: 125\/125 passed; 0 failed; 0 missing\.\n/);
     assert.match(scoreOutput, /Activation: asserted precision 1\.000; recall 1\.000; forbidden 0\/\d+; unasserted 0\./);
     assert.equal(stderr, '');
   } finally {

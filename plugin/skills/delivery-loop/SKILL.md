@@ -33,15 +33,15 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 
 ## Inputs
 
-- Feature scope, acceptance criteria, repository rules, and checks
-- Base revision, worktree state, unrelated changes, Git identity rules, and current authority
-- Execution mode and approved provider limits when applicable
+- Scope, criteria, repository rules and checks
+- Base, worktree, unrelated changes, identity and authority
+- Mode and provider limits
 
 ## Outputs
 
-- One isolated feature implementation and up to two local commits
-- Evidence-linked execution within the fixed review and fix budgets
-- One optional review-fix commit, independently reviewed
+- Isolated feature; at most two local commits
+- Bounded, evidence-linked review and fixes
+- Optional independently reviewed fix commit
 
 ## Defaults and isolation
 
@@ -50,7 +50,7 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 - Reuse a host-managed worktree without nesting or renaming it. Otherwise use a dedicated task worktree and read `references/branch-naming.md` before creating its branch. Never move a detached task or check out its branch elsewhere.
 - An explicit request to execute `delivery-loop`, by name or equivalent full-workflow intent, authorizes task worktrees, up to two loop-owned local commits, and native subagents without another confirmation. Discovery, discussion, planning-only requests, and ordinary implementation do not.
 - User, repository, and host restrictions override these defaults. If isolation or commits are prohibited, report the conflict and stop this loop; do not bypass controls or silently degrade it.
-- For a new worktree, use the requested base or current committed HEAD, a contextual branch, and an unused path. Briefly announce the selection and proceed; ask only when the intended base or scope cannot be established safely.
+- Announce the base (requested or HEAD), contextual branch and unused path. Ask only if ambiguous.
 - Push, merge, release, deploy, external mutation, worktree removal, and branch deletion need separate authorization.
 - Preserve unrelated changes and follow repository remote and identity rules before each commit. Never include uncommitted user work without task authority.
 - Do not copy ignored files or secrets or change host worktree rules without authorization.
@@ -61,7 +61,7 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 1. Create the required task worktree and branch under the defaults above, or reuse existing task isolation.
 2. For multi-step work activate `plan` before implementation; keep small well-defined features artifact-light and follow workspace consent for durable state.
 3. Keep the original agent as orchestrator and activate `implement` for the smallest complete TDD-preferred feature with acceptance-linked proof.
-4. For a material runnable journey activate source-read-only `acceptance-verify`, resolve validated failures, and rerun affected scenarios.
+4. For a material runnable journey activate source-read-only `acceptance-verify`, resolve validated failures, and rerun affected scenarios. Request decision/result captures for multi-step or branching UI.
 5. Validate delegated scope and claims, verify in proportion to risk, and exclude out-of-scope changes.
 6. Stage only in-scope changes, create the implementation commit, then ingest its implementation and verification evidence. Amend only loop-owned unpushed commits; the implementation commit is amendable only before review.
 
@@ -89,6 +89,8 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 - Never hide, downgrade, or close disputed findings to finish.
 
 ## Finalize
+
+- After final QA, invoke `journey-review` once only for changed multi-step UI or consequential branches. Reuse current captures; link the local board or report gaps. Skip cosmetic, single-state and non-UI work.
 
 1. After clean review, read `references/verification.md`; reuse only valid results and run missing or invalidated required checks and affected scenarios. Ingest final evidence at the current HEAD.
 2. If final verification changes state, fix and freshly review within the remaining budget; otherwise do not claim `CLEAN` or commit it.

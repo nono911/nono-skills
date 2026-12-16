@@ -16,6 +16,8 @@ npm pack --dry-run
 
 `prepublishOnly` runs tests, validation, both deterministic evaluation checks, and portable-resource synchronization checks. CI runs the supported Node and operating-system matrix plus a coverage job.
 
+For the optional native journey round trip, use an installed FigCraft CLI (tested with 0.20.0) and run `FIGCRAFT_TEST=1 node --test test/journey-review.test.js`. This checks saved links, capture hashes, prototype export and a disposable comment thread. It does not wake a Codex session or require a live Desktop window.
+
 The npm tarball intentionally excludes development-only `test/` and `docs/` directories. Tests, evaluation corpora, CI results, and coverage output remain available from the tagged repository source. Package tests inspect the final tarball file list so published runtime and evaluation assets cannot disappear silently.
 
 ## Canonical and portable sources
@@ -31,6 +33,8 @@ Every contract-changing release must update `CHANGELOG.md`, document upgrade and
 ## Evaluation corpora
 
 `evals/loop-retro-routing.json` exercises the companion-dispatch checkpoint for both managed loops. Pass it to the host evaluator with `--corpus` to compare a verified post-fix recurrence with clean completion, a different defect, and exhaustion alone. This tests routing, not a full controller run. `npm run eval:host` validates corpus structure without calling a model.
+
+Use `--corpus evals/delivery-journey-routing.json` to exercise delivery handoff after final QA. Expect a journey board for a changed booking flow or single-panel payment recovery, not for spacing-only or backend changes. The scorer checks actual companion activation separately from the handoff text. Validation and synthetic scorer tests are not measured model results.
 
 `evals/skill-behavior.json` covers direct, indirect, incomplete, should-not-activate, and edge prompts for every skill. Export provider-neutral cases and score host results with:
 

@@ -29,6 +29,31 @@ test('one wake per fresh human pin, no feedback text in the queue, no replay or 
   assert.equal(skip.length,0);
 });
 
+test('journey tickets allow replies, not evidence edits; changed images stop a pending reply',async()=>{
+  const {messages,emit}=fixture(),writes=[];
+  const captured={...pin,frameName:'journey:room/main/pick'};
+  await assert.rejects(emit([event],[captured]),/watch-journey/);
+  assert.equal(messages.length,0);
+  await assert.rejects(handle({comments:async()=>[captured]},['4',revision(captured),'text','20','old','new']),/evidence/);
+  let image='hash1';
+  const client={comments:async()=>[pin],run:async(op,p)=>{
+    if(op==='node.get')return {id:20,name:'journey:room/main/pick',children:[{fills:[{type:'image',image}]}]};
+    writes.push([op,p]);
+  }};
+  await emit([event],[pin],{journey:true,client});
+  assert.ok(!messages[0].includes(pin.text));
+  const key=JSON.parse(messages[0].split('\n').at(-1))[0].at(-1);
+  assert.match(key,/\.journey\./);
+  const run=(...args)=>handle(client,['4',key,...args]);
+  assert.equal((await run('inspect')).target,null);
+  await assert.rejects(run('text','20','old','new'),/evidence/);
+  image='hash2';
+  await assert.rejects(run('reply','stale'),/changed/);
+  assert.deepEqual(writes,[]);
+  image='hash1';await run('reply','Rechecked');
+  assert.deepEqual(writes[1],['comment.reply',{id:4,text:'Rechecked'}]);
+});
+
 test('a missing daemon or non-local endpoint fails before subscribing',()=>{
   assert.throws(()=>preflight(null,'no-such-codex-for-bridge-test'),/daemon/);
   assert.throws(()=>preflight('ws://example.invalid'),/absolute socket/);

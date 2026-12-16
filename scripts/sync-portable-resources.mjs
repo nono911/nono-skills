@@ -80,4 +80,11 @@ for (const skillName of ['bugfix-loop', 'delivery-loop']) {
   await writeFile(delegationSelectionPath, canonicalDelegationSelection);
 }
 
+// Keep the standalone journey export compatible with Studio's camera and pin format.
+for (const asset of ['canvas-camera.js', 'review-notes.js']) {
+  const target = path.join(skillsRoot, 'journey-review', 'assets');
+  await mkdir(target, { recursive: true });
+  await writeFile(path.join(target, asset), await readFile(path.join(skillsRoot, 'design-board', 'assets', asset)));
+}
+
 process.stdout.write(`Synchronized portable resources for ${skillNames.length} skills, ${findingSkillNames.length} finding consumers, and 2 controlled loops.\n`);

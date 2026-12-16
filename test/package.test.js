@@ -55,12 +55,14 @@ test('npm package includes runtime assets and excludes development state', async
     'plugin/skills/delivery-loop/scripts/providers/codewhale.mjs',
     'plugin/skills/delivery-loop/scripts/providers/antigravity.mjs',
     'plugin/skills/write-guide/references/ui-guides.md',
+    'plugin/skills/journey-review/scripts/build.mjs',
+    'plugin/skills/journey-review/assets/viewer.html',
     'plugin/skills/write-guide/references/output-formats.md',
     'plugin/skills/delivery-loop/references/branch-naming.md',
     'plugin/skills/bugfix-loop/references/branch-naming.md',
     'templates/AGENTS.md', 'README.md', 'CHANGELOG.md', 'LICENSE',
   ]) assert.equal(names.includes(required), true, `missing ${required}`);
-  assert.equal(expectedSkills.length, 24);
+  assert.equal(expectedSkills.length, 25);
   for (const name of expectedSkills) {
     for (const required of [
       `plugin/skills/${name}/SKILL.md`,

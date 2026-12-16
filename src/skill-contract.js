@@ -6,6 +6,7 @@ Read \`references/workspaces.md\` once per agent task before selecting or creati
 
 export const expectedDurableEndings = Object.freeze({
   'design-board': "When durable state is approved, record accepted design decisions in the selected work item's decisions.md; otherwise keep open questions on the board.",
+  'journey-review': "When durable state is approved, record material coverage gaps in the selected work item's findings.md; otherwise report them on the board.",
   'acceptance-verify': "When durable state is approved, update the selected work item's findings.md with scenario status, sanitized reproduction evidence, and verification gaps and append material environment, test-boundary, or accepted-risk decisions to decisions.md; otherwise report them in the final response.",
   'api-design': "When durable state is approved, append contract choices and compatibility consequences to the selected work item's decisions.md; otherwise include them in the final response.",
   'architecture-review': "When durable state is approved, append structural tradeoffs or accepted architecture risk to the selected work item's decisions.md and track actionable defects in findings.md; otherwise report them in the final response.",
@@ -134,6 +135,7 @@ export const expectedRequiredResponsibilityLines = Object.freeze({
     '- When called by an orchestrating loop, perform one bounded review pass and return. Never invoke or request another review, fix, delivery, bugfix, or delegated workflow; only the parent decides the next phase.',
   ]),
   'delivery-loop': Object.freeze([
+    "- After final QA, invoke `journey-review` once only for changed multi-step UI or consequential branches. Reuse current captures; link the local board or report gaps. Skip cosmetic, single-state and non-UI work.",
     '- Before implementation, read `references/evidence-contract.md` and start or resume one local run through the bundled controller. An active schema-v1 run still requires explicit approval for a linked v2 successor; never purge legacy evidence or ask the user to operate the controller.',
     '- Treat the controller-issued run ID, evidence events, review leases, snapshots, and immutable budgets as authoritative across continuation, compaction, replanning, providers, and child returns. Never edit controller state directly or replace a rejected transition with prose.',
     '- Record implementation, verification, review, finding triage, fixes, blocks, and completion through Evidence Contract v2. Keep prompts, conversations, source, diffs, terminal logs, environment values, and secrets out of evidence.',

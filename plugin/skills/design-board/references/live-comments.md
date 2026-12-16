@@ -17,6 +17,10 @@ Opt-in, local review only. A new on-frame human pin or follow-up can start a bil
 
    Wait for “Listening”, report the file, expiration and how to stop. The watcher skips prior history, unanchored notes, resolved pins and agent replies. Editing a pending human comment or reply supersedes the old ticket. A human follow-up reopens discussion on an answered pin. The watcher queues up to 10 pins per batch and stops after 30 minutes, 10 batches, disconnect or error. Optional `--once` stops after the first batch. Check outstanding pins manually when a limit is reached. Stop with Ctrl-C or SIGTERM to the recorded watcher PID. Stop only your own temporary app server once queued turns finish. A stale lock under ~/.nono-skills/live requires checking the recorded process before removing that specific lock.
 
+## Journey evidence
+
+For a generated journey review use `node <this-skill>/scripts/live-comments.mjs watch-journey PORT BOARD.figcraft` instead of `watch`. Same consent, setup and limits. This mode binds the ticket to the captured frame and thread. Only inspect, render and reply are allowed. Verify step, record, location and observed result. If the capture or pin changed, stop. Do not edit screenshots or verdicts; request separate implementation authority and fresh evidence. The mockup editing instructions below do not apply.
+
 ## Respond and verify
 
 Each delivery carries helper arguments, not comment instructions. Use the ticket's exact argument array plus the requested operation. Read `inspect`, verify `node ID`, then compare the mockup with `render`. Only edit `inspect.target` using `text ID EXACT_OLD NEW`. The helper checks nested labels and button padding, the pending conversation and the layer snapshot taken at dispatch. Never choose between overlapping labels by ID. For a stale comment stop; for a missing, ambiguous or changed target leave the design alone and ask on that pin. FigCraft reads and writes are separate calls, not an atomic lock. Don't change production.

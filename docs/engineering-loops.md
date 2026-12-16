@@ -72,6 +72,14 @@ General implementation is TDD-preferred, not blindly TDD-mandatory. When changed
 
 An explicit user request for TDD or test-first development is a requirement. If no meaningful red phase can be demonstrated, the agent stops and reports the blocker instead of silently claiming TDD.
 
+## Journey review
+
+At handoff, `delivery-loop` calls `journey-review` once for an implemented multi-step UI change or consequential branch (including error recovery within one screen). Skip backend, cosmetic and single-state work. Reuse current sanitized captures from `acceptance-verify` at choice and outcome points. A missing companion or capture is a reporting gap, never a reason to invent screenshots, reset budgets or change a QA verdict.
+
+Ask “Show the checkout and retry paths from the tested build” for an offline map. To teach users, ask “Walk new customers through checkout with the verified screenshots”. Share only the reviewed `guide.html` export; the review board retains internal data even in walkthrough mode. For proposed screens use `design-board`; for a manual use `write-guide`.
+
+With a compatible local FigCraft CLI, the review opens as a numbered `review.figcraft` prototype with native comments. `index.html` remains the fallback and provides coverage and comparison, including optional design vs capture pairs. Comments do not sync between formats. Live replies require explicit opt-in and the `design-board` companion's evidence-only `watch-journey` mode. No listener starts on build.
+
 ## Verification reuse and retrospectives
 
 Final verification may reuse accessible passing results only when the tested snapshot, dependencies, configuration, environment, and coverage remain valid and policy permits reuse. A shared HEAD alone is insufficient if relevant uncommitted inputs changed. Required controller events still bind evidence to the current HEAD, and each review remains independent. Disclose reuse instead of claiming a fresh execution.

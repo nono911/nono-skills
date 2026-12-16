@@ -15,6 +15,7 @@ export const canonicalSkillNames = Object.freeze([
   'fix-findings',
   'handoff',
   'implement',
+  'journey-review',
   'migration',
   'plan',
   'refactor',

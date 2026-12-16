@@ -15,6 +15,7 @@
     "fix-findings",
     "handoff",
     "implement",
+    "journey-review",
     "migration",
     "plan",
     "refactor",
@@ -27,6 +28,11 @@
     "write-guide"
   ],
   "cases": [
+    {"id":"journey-review-direct","skill":"journey-review","category":"direct","prompt":"Use $journey-review to map the implemented checkout and its retry path from QA captures.","expect":{"activate":["journey-review"],"forbid":["design-board"],"output":{"contains_all":["index.html"]}}},
+    {"id":"journey-review-indirect","skill":"journey-review","category":"indirect","prompt":"เอาภาพจากที่เทสหน้าจองจริงมาทำบอร์ดให้ผู้ใช้เปิดไล่ดูทีละขั้น","expect":{"activate":["journey-review"],"forbid":["write-guide","design-board"]}},
+    {"id":"journey-review-negative","skill":"journey-review","category":"negative","prompt":"ทำ mockup หน้าจองที่ยังไม่ได้สร้างให้ดูก่อน","expect":{"activate":["design-board"],"forbid":["journey-review"]}},
+    {"id":"journey-review-incomplete","skill":"journey-review","category":"incomplete","prompt":"Map our existing signup as a screenshot flow, but the last screen is inaccessible. Mark missing evidence.","expect":{"activate":["journey-review"],"forbid":["implement"]}},
+    {"id":"journey-review-edge","skill":"journey-review","category":"edge","prompt":"Use delivery-loop for a button padding correction only, no interaction changes.","expect":{"activate":["delivery-loop"],"forbid":["journey-review"]}},
     {"id":"design-board-direct","skill":"design-board","category":"direct","prompt":"Use $design-board to make a clickable HTML storyboard of an appointment request, from submission to reception approval.","expect":{"activate":["design-board"],"forbid":["implement"],"output":{"contains_all":["index.html"]}}},
     {"id":"design-board-indirect","skill":"design-board","category":"indirect","prompt":"หน้าคิวงานของเจ้าหน้าที่ ทำ mockup ให้ดูก่อน","expect":{"activate":["design-board"],"forbid":["implement"]}},
     {"id":"design-board-negative","skill":"design-board","category":"negative","prompt":"mockup ผ่านแล้ว แก้หน้าคิวงานในแอปจริงให้แยกงานด่วนออกจากงานปกติเลย","expect":{"activate":["implement","ui-design"],"forbid":["design-board"]}},

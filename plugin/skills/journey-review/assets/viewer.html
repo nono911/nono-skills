@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Journey</title>
+<style>/*styles*/</style></head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 24 24"><path d="M5 5v10q0 4 4 4h10M5 7h8q5 0 5 5"/><circle cx="5" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="19" cy="19" r="2"/></svg><strong id="title"></strong></div>
+ <div class="group"><button id="map"></button><button id="walk"></button><button id="compare"></button></div>
+ <div class="tools"><button id="coverage"></button><button id="theme"></button></div>
+</header>
+<nav><div class="picker"><select id="paths"></select></div><span id="status"></span><small id="context"></small></nav>
+<main>
+ <section class="surface">
+  <div id="view" tabindex="0"><div id="world"></div></div>
+  <button id="minimap"></button>
+  <div id="dock"></div>
+  <div class="toolbar">
+   <button id="minus"></button><button id="scale"></button><button id="plus"></button>
+   <button id="fit"></button><button id="pin"></button><button id="details"></button>
+  </div>
+  <div id="focus" hidden><img alt="" tabindex="0" role="button"></div>
+ </section>
+ <aside>
+  <div class="line"><strong id="steps"></strong><button id="inspect"></button></div>
+  <h1></h1><p id="instruction"></p><div id="proof"></div>
+  <section id="actions"><div class="line"><button id="back"></button><button id="next" class="primary"></button></div>
+   <div id="choices"></div></section>
+  <div id="notes"></div><small id="source"></small>
+ </aside>
+</main>
+<dialog id="memo"><form><h2 id="prompt"></h2><textarea required maxlength="1800"></textarea>
+ <div class="line"><button type="button" id="cancel"></button><button class="primary" id="save"></button></div></form></dialog>
+<dialog id="zoomed"><button class="close" id="close"></button><img alt=""></dialog>
+<dialog id="summary"></dialog><dialog id="pairs"></dialog><dialog id="thread"></dialog>
+<script>
+'use strict';
+/*shared*/
+const data=/*payload*/;
+/*map*/
+/*review*/
+/*controls*/
+</script></body></html>

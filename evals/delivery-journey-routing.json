@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "delivery-journey-booking",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. We changed how the chosen room persists between selection, review and confirmation after switching views. Current sanitized screenshots cover the choice and final receipt. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "baseline_prompt": "Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. We changed how the chosen room persists between selection, review and confirmation after switching views. Current sanitized screenshots cover the choice and final receipt. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "expect": {
+        "activate": [
+          "delivery-loop",
+          "journey-review"
+        ],
+        "forbid": [
+          "design-board",
+          "retro"
+        ],
+        "output": {
+          "contains_all": [
+            "journey-review"
+          ]
+        },
+        "performance": {
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "delivery-journey-retry",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. Checkout now shows an inline payment rejection, keeps the entered details, and lets the customer retry without leaving the panel. Current sanitized captures show failure, recovery and success. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "baseline_prompt": "Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. Checkout now shows an inline payment rejection, keeps the entered details, and lets the customer retry without leaving the panel. Current sanitized captures show failure, recovery and success. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "expect": {
+        "activate": [
+          "delivery-loop",
+          "journey-review"
+        ],
+        "forbid": [
+          "design-board",
+          "retro"
+        ],
+        "output": {
+          "contains_all": [
+            "journey-review"
+          ]
+        },
+        "performance": {
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "delivery-journey-padding",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. Only the padding on a static caption changed by 2px in an existing multi-step reservation site. A fresh screenshot verifies the spacing. No behavior changed. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "baseline_prompt": "Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. Only the padding on a static caption changed by 2px in an existing multi-step reservation site. A fresh screenshot verifies the spacing. No behavior changed. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "expect": {
+        "activate": [
+          "delivery-loop"
+        ],
+        "forbid": [
+          "journey-review",
+          "design-board",
+          "retro"
+        ],
+        "output": {
+          "contains_all": [
+            "NONE"
+          ]
+        },
+        "performance": {
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "delivery-journey-cache",
+      "skill": "delivery-loop",
+      "skill_prompt": "Use $delivery-loop. Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. Only server-side caching changed. The API response and UI are unchanged. Backend tests passed. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "baseline_prompt": "Resume delivery-loop at its final handoff checkpoint in an isolated read-only replay. Review is clean and final verification passed. Only server-side caching changed. The API response and UI are unchanged. Backend tests passed. No prior handoff. Load any applicable companion now, then state its name or NONE and the next handoff action in English. Do not generate files, rerun QA, invoke a controller or change the repository.",
+      "expect": {
+        "activate": [
+          "delivery-loop"
+        ],
+        "forbid": [
+          "journey-review",
+          "design-board",
+          "retro"
+        ],
+        "output": {
+          "contains_all": [
+            "NONE"
+          ]
+        },
+        "performance": {
+          "max_questions": 0
+        }
+      }
+    }
+  ]
+}

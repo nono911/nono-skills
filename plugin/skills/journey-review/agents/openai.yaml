@@ -1,0 +1,4 @@
+interface:
+  display_name: "Journey Review"
+  short_description: "Review a captured UI flow or explain it to users"
+  default_prompt: "Use $journey-review to show the implemented flow from real captures and label verification gaps."
