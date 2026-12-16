@@ -9,7 +9,7 @@ const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 // The launcher owns the destination. Never resolve names, --last, or a target
 // supplied by artwork, a note, the URL or the HTTP caller.
-export async function bindChat(env=process.env){
+export async function bindChat(env=process.env, localSocket){
  const id=env.CODEX_THREAD_ID,bin=env.CODEX_APP_RUNTIME_CLI_PATH||'codex';
  if(env.NONO_STUDIO_CHAT!=='1'||!uuid.test(id||''))return null;
  let resume=false;
@@ -19,7 +19,9 @@ export async function bindChat(env=process.env){
  }catch{return null}
  // Newer clients can also wake the same thread. Exit 0 acknowledges the
  // queue, not a completed wakeup, displayed message, or model response.
- return {id,send:message=>exec(bin,['queue',...(resume?['--resume']:[]),'--thread',id,'--message',message],{timeout:20000,maxBuffer:65536,windowsHide:true})};
+ if(localSocket && (!path.isAbsolute(localSocket)||!resume||process.platform==='win32'))return null;
+ const remote=localSocket?['--remote','unix://'+localSocket]:[];
+ return {id,canResume:resume,send:message=>exec(bin,['queue',...(resume?['--resume']:[]),...remote,'--thread',id,'--message',message],{timeout:20000,maxBuffer:65536,windowsHide:true})};
 }
 
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
