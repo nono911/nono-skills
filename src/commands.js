@@ -52,28 +52,23 @@ export function createHandlers(base) {
     home: base.home,
     runCommand: base.runExternalCommand,
   });
-  const pluginContext = () => ({
-    home: base.home,
-    packageRoot: base.packageRoot,
-    packageVersion: base.packageVersion,
-    runCodex,
-    clock: base.clock ?? timestamp,
-  });
+  const installOrUpdate = operation => async ({ dryRun = false } = {}) => {
+    const result = await operation({
+      home: base.home, packageRoot: base.packageRoot, packageVersion: base.packageVersion,
+      runCodex, clock: base.clock ?? timestamp, dryRun,
+    });
+    if (dryRun) {
+      stdout.write(`Dry run: would ${result.action} ${result.pluginId} (${base.packageVersion}) at ${result.destination}. No changes made.\n`);
+    } else {
+      stdout.write(`Engineering plugin ${result.status} (${result.pluginVersion}). Start a new Codex task to activate it.\n`);
+      stdout.write('Optional local agents: run npx nono-skills agents list.\n');
+    }
+    return 0;
+  };
 
   return {
-    async install() {
-      const result = await installPlugin(pluginContext());
-      stdout.write(`Engineering plugin ${result.status} (${result.pluginVersion}). Start a new Codex task to activate it.\n`);
-      stdout.write('Optional local agents: run npx nono-skills agents list.\n');
-      return 0;
-    },
-
-    async update() {
-      const result = await updatePlugin(pluginContext());
-      stdout.write(`Engineering plugin ${result.status} (${result.pluginVersion}). Start a new Codex task to activate it.\n`);
-      stdout.write('Optional local agents: run npx nono-skills agents list.\n');
-      return 0;
-    },
+    install: installOrUpdate(installPlugin),
+    update: installOrUpdate(updatePlugin),
 
     async init(options) {
       const targetRoot = await resolveProjectTarget({

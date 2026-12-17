@@ -28,6 +28,12 @@ npx nono-skills uninstall
 
 The installer owns only its plugin registration and checksum-recorded source files. Updates roll back installer-owned changes when registration fails. Uninstall preserves project files.
 
+In the updated CLI, `install --dry-run` and `update --dry-run` check local ownership and show the target without writing files or invoking Codex. They do not verify runtime availability. **Do not use these previews with v0.23.0 or earlier**: those versions may perform a real installation. Only `install`, `update` and `init` support `--dry-run`; other commands reject it.
+
+Installation and `doctor` use `codex plugin list --marketplace <name> --json` to check the exact plugin ID, installed and enabled flags, and full version including the Codex cache suffix. Each Codex command has a 30-second timeout. A disabled plugin must be enabled before updating.
+
+If registration times out, the installer checks whether Codex already changed its cache. It restores the previous files and attempts to restore and verify the original registration. Marketplace rollback changes only the installer’s own entry, preserving unrelated edits. If recovery cannot be verified, check the reported rollback error and run `npx nono-skills doctor` before retrying.
+
 ## Universal Agent Skills
 
 ```bash

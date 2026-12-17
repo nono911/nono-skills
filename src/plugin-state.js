@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import { listFiles, sha256File } from './fs-safe.js';
 
@@ -36,6 +37,27 @@ export function removeMarketplaceEntry(input, pluginName) {
   const before = marketplace.plugins?.length ?? 0;
   marketplace.plugins = (marketplace.plugins ?? []).filter((plugin) => plugin.name !== pluginName);
   return { marketplace, removed: marketplace.plugins.length !== before };
+}
+
+// Undo only our own edit. Other plugins and marketplace settings may have changed
+// while Codex was running, including when we originally created the entire file.
+export async function restoreMarketplaceEntry(file, before, written, name) {
+  const current = await readMarketplace(file);
+  if (isDeepStrictEqual(current, before)) return;
+  if (before === null && isDeepStrictEqual(current, written)) {
+    await rm(file, { force: true });
+    return;
+  }
+  const index = current?.plugins?.findIndex(plugin => plugin.name === name) ?? -1;
+  const previous = before?.plugins?.find(plugin => plugin.name === name);
+  if (index === -1 && !previous) return;
+  if (index === -1 || current.name !== written.name ||
+      !isDeepStrictEqual(current.plugins[index], written.plugins.find(plugin => plugin.name === name))) {
+    throw new Error(`Marketplace entry ${name} changed during installation; left it untouched`);
+  }
+  if (previous) current.plugins[index] = previous;
+  else current.plugins.splice(index, 1);
+  await writeJsonAtomic(file, current);
 }
 
 export async function writeJsonAtomic(file, value) {

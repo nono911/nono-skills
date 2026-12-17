@@ -41,7 +41,7 @@ Eval commands:
   eval score <results>    Score captured host results and show activation metrics
 
 Options:
-  --dry-run               Show project changes without writing
+  --dry-run               Preview install, update or init without writing
   --force                 Back up and replace conflicting project files
   --confirm               Confirm explicit legacy-run supersession
   --purge-project <path>  Remove unchanged installed project artifacts
@@ -73,6 +73,10 @@ export function parseArgs(argv) {
     return result;
   }
   result.command = args.shift();
+  // Reject before a provider, run ID or path can consume the safety flag.
+  if (args.includes('--dry-run') && !['install', 'update', 'init'].includes(result.command)) {
+    throw new Error('--dry-run is supported only for install, update and init');
+  }
   if (result.command === 'agents') {
     result.agentCommand = args.shift() ?? 'list';
     if (result.agentCommand === '--help' || result.agentCommand === '-h') {
@@ -128,7 +132,7 @@ export function parseArgs(argv) {
     else if (arg === '--confirm' && result.command === 'runs' && result.runCommand === 'supersede') result.confirm = true;
     else if (arg === '--dry-run') result.dryRun = true;
     else if (arg === '--help' || arg === '-h') result.help = true;
-    else if (arg === '--purge-project') result.purgeProject = args.shift();
+    else if (arg === '--purge-project' && result.command === 'uninstall') result.purgeProject = args.shift();
     else if (arg === '--allow-missing' && result.command === 'eval') result.allowMissing = true;
     else if (arg === '--json' && result.command === 'eval') result.json = true;
     else if (

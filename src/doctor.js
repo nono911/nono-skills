@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { checkRegistration } from './codex.js';
 import { listFiles } from './fs-safe.js';
 import { canonicalSkillNames, initialSkillMetadataBudget } from './plugin-contract.js';
 import { verifyOwnership } from './plugin-state.js';
@@ -80,12 +81,13 @@ export async function diagnose({ home, packageVersion, runCodex }) {
   const sourceExists = await exists(pluginRoot);
   checks.push({ name: 'source', status: sourceExists ? 'pass' : 'fail', detail: sourceExists ? pluginRoot : 'plugin source missing' });
 
+  let state;
   if (!sourceExists || !await exists(statePath)) {
     checks.push({ name: 'ownership', status: 'fail', detail: 'installer ownership manifest missing' });
     checks.push({ name: 'version', status: 'fail', detail: 'version unavailable' });
     checks.push({ name: 'skills', status: 'fail', detail: 'skills unavailable' });
   } else {
-    const state = JSON.parse(await readFile(statePath, 'utf8'));
+    state = JSON.parse(await readFile(statePath, 'utf8'));
     const ownership = await verifyOwnership(state, pluginRoot);
     checks.push({ name: 'ownership', status: ownership.valid ? 'pass' : 'fail', detail: ownership.valid ? 'checksums match' : `changed: ${ownership.mismatches.join(', ')}` });
     checks.push({ name: 'version', status: state.packageVersion === packageVersion ? 'pass' : 'warn', detail: `installed ${state.packageVersion}; package ${packageVersion}` });
@@ -100,8 +102,9 @@ export async function diagnose({ home, packageVersion, runCodex }) {
     checks.push({ name: 'skill-metadata', ...inspectSkillMetadata(metadata) });
   }
 
-  const registration = codex.code === 0 ? await runCodex(['plugin', 'list']) : codex;
-  const registered = registration.code === 0 && registration.stdout.includes('engineering@');
-  checks.push({ name: 'registration', status: registered ? 'pass' : 'fail', detail: registered ? 'installed and visible' : registration.stderr || 'not registered' });
+  const { registered, error } = codex.code === 0 && state?.marketplaceName
+    ? await checkRegistration(runCodex, state.marketplaceName, state.pluginVersion)
+    : { registered: false, error: codex.stderr || 'marketplace unavailable' };
+  checks.push({ name: 'registration', status: registered ? 'pass' : 'fail', detail: registered ? 'installed and visible' : error });
   return checks;
 }

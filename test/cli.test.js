@@ -33,6 +33,23 @@ test('parseArgs reads uninstall purge target', () => {
   assert.equal(parseArgs(['uninstall', '--purge-project', '/tmp/app']).purgeProject, '/tmp/app');
 });
 
+test('unsupported dry runs fail before dispatch, including flags in argument positions', async () => {
+  for (const args of [
+    ['uninstall', '--dry-run'], ['uninstall', '--purge-project', '--dry-run'],
+    ['agents', 'enable', '--dry-run'], ['agents', 'setup', '--dry-run'],
+    ['runs', 'purge', '--force', '--dry-run'], ['update', '--purge-project', '--dry-run'],
+  ]) {
+    const stderr = output();
+    let invoked = false;
+    const code = await run(args, { stderr: stderr.stream, handlers: {
+      [args[0]]: async () => { invoked = true; return 0; },
+    } });
+    assert.equal(invoked, false, args.join(' '));
+    assert.equal(code, 1);
+    assert.match(stderr.read(), /--dry-run|--purge-project/);
+  }
+});
+
 test('parseArgs reads agent bridge commands', () => {
   assert.deepEqual(parseArgs(['agents', 'enable', 'claude']), {
     command: 'agents', target: undefined, force: false, dryRun: false,

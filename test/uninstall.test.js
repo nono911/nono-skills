@@ -20,7 +20,11 @@ async function fixture() {
   const runCodex = async (args) => {
     calls.push(args);
     if (args[0] === '--version') return { code: 0, stdout: 'codex', stderr: '' };
-    if (args[1] === 'list') return { code: 0, stdout: 'engineering@personal installed, enabled', stderr: '' };
+    if (args[1] === 'list') {
+      const installed = calls.some(call => call[1] === 'add')
+        ? [{ pluginId: 'engineering@personal', installed: true, enabled: true, version: '0.1.0+codex.test' }] : [];
+      return { code: 0, stdout: JSON.stringify({ installed }), stderr: '' };
+    }
     return { code: 0, stdout: 'ok', stderr: '' };
   };
   await installPlugin({ home, packageRoot, runCodex, clock: () => 'test', packageVersion: '0.1.0' });

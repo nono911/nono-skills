@@ -23,13 +23,30 @@ async function installedFixture({ skills = canonicalSkillNames.length, packageVe
   return { home, pluginRoot };
 }
 
+const installed = { pluginId: 'engineering@personal', installed: true, enabled: true, version: '0.1.0+codex.test' };
 const codexOk = async (args) => args[0] === '--version'
   ? { code: 0, stdout: 'codex-cli 0.145.0', stderr: '' }
-  : { code: 0, stdout: 'engineering@personal installed, enabled', stderr: '' };
+  : { code: 0, stdout: JSON.stringify({ installed: [installed] }), stderr: '' };
 
-test('doctor passes a healthy 21-skill installation', async () => {
+test('doctor fails closed for disabled, uninstalled, stale, wrong-ID and invalid registrations', async () => {
   const { home } = await installedFixture();
-  const checks = await diagnose({ home, packageVersion: '0.1.0', runCodex: codexOk });
+  for (const entry of [{ enabled: false }, { installed: false }, { version: '0.1.0+codex.stale' },
+    { pluginId: 'engineering@different' }, null]) {
+    const checks = await diagnose({ home, packageVersion: '0.1.0', runCodex: async args => {
+      if (args[0] === '--version') return codexOk(args);
+      const stdout = entry ? JSON.stringify({ installed: [{ ...installed, ...entry }] }) : 'invalid';
+      return { code: 0, stdout, stderr: '' };
+    } });
+    assert.equal(checks.find(check => check.name === 'registration').status, 'fail', JSON.stringify(entry));
+  }
+});
+
+test('doctor checks only the marketplace recorded by the installer', async () => {
+  const { home } = await installedFixture();
+  const checks = await diagnose({ home, packageVersion: '0.1.0', runCodex: args => {
+    if (args[0] !== '--version') assert.deepEqual(args, ['plugin', 'list', '--marketplace', 'personal', '--json']);
+    return codexOk(args);
+  } });
   assert.equal(checks.every((check) => check.status === 'pass'), true);
 });
 
@@ -55,7 +72,7 @@ test('doctor warns when Codex is older than the recommended runtime', async () =
     packageVersion: '0.1.0',
     runCodex: async (args) => args[0] === '--version'
       ? { code: 0, stdout: 'codex-cli 0.144.6', stderr: '' }
-      : { code: 0, stdout: 'engineering@personal installed, enabled', stderr: '' },
+      : codexOk(args),
   });
   assert.equal(checks.find((check) => check.name === 'codex-version').status, 'warn');
 });
