@@ -71,7 +71,7 @@ const representativeProtocolClauseIds = [
 ];
 const workspaceSection = `## Workspace protocol
 
-Read \`references/workspaces.md\` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.`;
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read \`references/workspaces.md\` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.`;
 const apiDesignEnding = "When durable state is approved, append contract choices and compatibility consequences to the selected work item's decisions.md; otherwise include them in the final response.";
 const planDurableOutput = '- For approved durable work, updated `spec.md` and `plan.md` in the selected work-item directory';
 const scopedPlanMaintenanceEndings = Object.freeze({
@@ -345,34 +345,37 @@ test('every skill has specific UI metadata and uses the workspace protocol', asy
   }
 });
 
-test('acceptance-verify owns source-read-only browser QA verdicts', async () => {
+test('browser-qa owns source-read-only browser QA verdicts', async () => {
   const content = await readFile(
-    path.join(root, 'plugin', 'skills', 'acceptance-verify', 'SKILL.md'),
+    path.join(root, 'plugin', 'skills', 'browser-qa', 'SKILL.md'),
     'utf8',
   );
   const metadata = await readFile(
-    path.join(root, 'plugin', 'skills', 'acceptance-verify', 'agents', 'openai.yaml'),
+    path.join(root, 'plugin', 'skills', 'browser-qa', 'agents', 'openai.yaml'),
     'utf8',
   );
-  for (const responsibility of expectedRequiredResponsibilityLines['acceptance-verify']) {
+  for (const responsibility of expectedRequiredResponsibilityLines['browser-qa']) {
     assert.equal(
       content.split(responsibility).length - 1,
       1,
-      'acceptance-verify must include each workflow responsibility exactly once',
+      'browser-qa must include each workflow responsibility exactly once',
     );
   }
-  assert.match(content, /QA, manual UI testing, UAT, browser testing, or acceptance verification/);
+  const description = content.split('\n').find(line => line.startsWith('description:'));
+  assert.match(description, /running app or build/);
+  assert.match(description, /browser testing/);
+  assert.match(description, /Excludes code-to-spec reviews, isolated function probes and unit tests/);
   assert.match(content, /use test when the primary goal is to author automated tests/);
   assert.match(content, /`PASSED`, `FAILED`, or `BLOCKED`/);
   assert.match(content, /Inspect the rendered interface visually/);
-  assert.match(metadata, /display_name: "Acceptance Verify"/);
+  assert.match(metadata, /display_name: "Browser QA"/);
   assert.doesNotMatch(metadata, /allow_implicit_invocation: false/);
-  assert.doesNotThrow(() => assertSkillWorkspaceContract('acceptance-verify', content));
+  assert.doesNotThrow(() => assertSkillWorkspaceContract('browser-qa', content));
 });
 
-test('contract rejects deleted acceptance-verify responsibilities', async () => {
-  for (const responsibility of expectedRequiredResponsibilityLines['acceptance-verify']) {
-    const result = await validateMutatedSkill('acceptance-verify', (content) => content.replace(
+test('contract rejects deleted browser-qa responsibilities', async () => {
+  for (const responsibility of expectedRequiredResponsibilityLines['browser-qa']) {
+    const result = await validateMutatedSkill('browser-qa', (content) => content.replace(
       `${responsibility}\n`,
       '',
     ));
@@ -380,68 +383,52 @@ test('contract rejects deleted acceptance-verify responsibilities', async () => 
   }
 });
 
-test('delivery-loop owns local defaults and capability-aware child-skill composition', async () => {
+test('end-to-end-feature-delivery owns local defaults and capability-aware child-skill composition', async () => {
   const content = await readFile(
-    path.join(root, 'plugin', 'skills', 'delivery-loop', 'SKILL.md'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-feature-delivery', 'SKILL.md'),
     'utf8',
   );
-  for (const responsibility of expectedRequiredResponsibilityLines['delivery-loop']) {
+  for (const responsibility of expectedRequiredResponsibilityLines['end-to-end-feature-delivery']) {
     assert.equal(
       content.split(responsibility).length - 1,
       1,
-      'delivery-loop must include each workflow responsibility exactly once',
+      'end-to-end-feature-delivery must include each workflow responsibility exactly once',
     );
   }
-  assert.match(content, /controller enforces five batches, four fix cycles, and one no-verdict retry/);
-  assert.match(content, /persisted counters are monotonic and non-renewable/);
-  assert.match(content, /leased bounded pass/);
-  assert.match(content, /Never review the same HEAD twice/);
-  assert.match(content, /`BUDGET_EXHAUSTED` transition/);
-  assert.match(content, /One round is one batch over one HEAD/);
-  assert.match(content, /Reuse a host-managed worktree without nesting/);
-  assert.match(content, /fresh project-scoped read-only reviewer agent/);
-  assert.match(content, /never assume a literal invocation prefix/);
-  assert.match(content, /strict control cannot execute or persist/);
-  assert.match(content, /activate `plan` before implementation/);
-  assert.match(content, /references\/evidence-contract\.md/);
-  assert.match(content, /references\/agent-delegation\.md/);
-  assert.match(content, /explicit per-run consent/);
+  assert.match(content, /up to two local commits and Native without reconfirmation/);
+  assert.match(content, /Stop on conflicting restrictions/);
   assert.match(content, /one writer per file boundary/);
-  assert.match(content, /never invoke the current host externally/);
-  assert.match(content, /native subagents without a mode-selection question/);
-  assert.match(content, /up to two loop-owned local commits/);
-  assert.match(content, /User, repository, and host restrictions override these defaults/);
-  assert.match(content, /Push, merge, release, deploy, external mutation, worktree removal, and branch deletion need separate authorization/);
-  assert.doesNotMatch(content, /At approval offer|Invocation alone grants neither|request one approval for creation/);
-  assert.match(content, /Probe or invoke external providers only after External, Hybrid/);
-  assert.match(content, /references\/delegation-selection\.md/);
+  assert.match(content, /Default Native without asking/);
+  assert.match(content, /before probing; require per-run consent/);
+  assert.match(content, /never authorize execution/);
+  assert.doesNotMatch(content, /Invocation grants no worktree|request one approval for creation/);
   const metadata = await readFile(
-    path.join(root, 'plugin', 'skills', 'delivery-loop', 'agents', 'openai.yaml'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-feature-delivery', 'agents', 'openai.yaml'),
     'utf8',
   );
   assert.doesNotMatch(metadata, /allow_implicit_invocation: false/);
-  assert.doesNotThrow(() => assertSkillWorkspaceContract('delivery-loop', content));
+  assert.doesNotThrow(() => assertSkillWorkspaceContract('end-to-end-feature-delivery', content));
 });
 
-test('delivery-loop bundles a provider-neutral delegation contract and safe bridge', async () => {
+test('end-to-end-feature-delivery bundles a provider-neutral delegation contract and safe bridge', async () => {
   const selection = await readFile(
     path.join(root, 'plugin', 'references', 'delegation-selection.md'),
     'utf8',
   );
   const reference = await readFile(
-    path.join(root, 'plugin', 'skills', 'delivery-loop', 'references', 'agent-delegation.md'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-feature-delivery', 'references', 'agent-delegation.md'),
     'utf8',
   );
   const bridge = await readFile(
-    path.join(root, 'plugin', 'skills', 'delivery-loop', 'scripts', 'agent-bridge.mjs'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-feature-delivery', 'scripts', 'agent-bridge.mjs'),
     'utf8',
   );
   const providerContract = await readFile(
-    path.join(root, 'plugin', 'skills', 'delivery-loop', 'scripts', 'provider-contract.mjs'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-feature-delivery', 'scripts', 'provider-contract.mjs'),
     'utf8',
   );
   const providers = await readFile(
-    path.join(root, 'plugin', 'skills', 'delivery-loop', 'scripts', 'providers', 'index.mjs'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-feature-delivery', 'scripts', 'providers', 'index.mjs'),
     'utf8',
   );
   assert.match(reference, /task packet/i);
@@ -479,9 +466,9 @@ test('delivery-loop bundles a provider-neutral delegation contract and safe brid
   assert.doesNotMatch(bridge, /dangerously-skip-permissions/);
 });
 
-test('contract rejects deleted delivery-loop workflow responsibilities', async () => {
-  for (const responsibility of expectedRequiredResponsibilityLines['delivery-loop']) {
-    const result = await validateMutatedSkill('delivery-loop', (content) => content.replace(
+test('contract rejects deleted end-to-end-feature-delivery workflow responsibilities', async () => {
+  for (const responsibility of expectedRequiredResponsibilityLines['end-to-end-feature-delivery']) {
+    const result = await validateMutatedSkill('end-to-end-feature-delivery', (content) => content.replace(
       `${responsibility}\n`,
       '',
     ));
@@ -489,29 +476,23 @@ test('contract rejects deleted delivery-loop workflow responsibilities', async (
   }
 });
 
-test('bugfix-loop requires evidence-first diagnosis and sequential review', async () => {
+test('end-to-end-bug-resolution requires evidence-first diagnosis and sequential review', async () => {
   const content = await readFile(
-    path.join(root, 'plugin', 'skills', 'bugfix-loop', 'SKILL.md'),
+    path.join(root, 'plugin', 'skills', 'end-to-end-bug-resolution', 'SKILL.md'),
     'utf8',
   );
-  for (const responsibility of expectedRequiredResponsibilityLines['bugfix-loop']) {
+  for (const responsibility of expectedRequiredResponsibilityLines['end-to-end-bug-resolution']) {
     assert.equal(
       content.split(responsibility).length - 1,
       1,
-      'bugfix-loop must include each workflow responsibility exactly once',
+      'end-to-end-bug-resolution must include each workflow responsibility exactly once',
     );
   }
-  assert.match(content, /support a root cause before changing production code/);
-  assert.match(content, /fails through the supported causal path/);
-  assert.match(content, /Run rounds sequentially\. Never start future review rounds in advance/);
-  assert.match(content, /controller enforces five batches, four fix cycles, and one no-verdict retry/);
-  assert.match(content, /persisted counters are monotonic and non-renewable/);
-  assert.match(content, /leased bounded pass/);
-  assert.match(content, /Never review the same HEAD twice/);
-  assert.match(content, /fifth-batch triage confirms an actionable defect/);
-  assert.match(content, /`BUDGET_EXHAUSTED` transition/);
-  assert.match(content, /strict control cannot execute or persist/);
-  assert.doesNotThrow(() => assertSkillWorkspaceContract('bugfix-loop', content));
+  assert.match(content, /Invocation grants no worktree or commit authority/);
+  assert.match(content, /require regression failure through that cause, not setup error/);
+  assert.match(content, /reproduce, challenge alternatives and ingest causal proof/);
+  assert.match(content, /before diagnosis/);
+  assert.doesNotThrow(() => assertSkillWorkspaceContract('end-to-end-bug-resolution', content));
 });
 
 test('both controlled loops bundle identical evidence, delegation, branch naming, and controller resources', async () => {
@@ -531,7 +512,7 @@ test('both controlled loops bundle identical evidence, delegation, branch naming
     path.join(root, 'plugin', 'references', 'delegation-selection.md'),
     'utf8',
   );
-  for (const name of ['bugfix-loop', 'delivery-loop']) {
+  for (const name of ['end-to-end-bug-resolution', 'end-to-end-feature-delivery']) {
     assert.equal(
       await readFile(path.join(root, 'plugin', 'skills', name, 'scripts', 'loop-controller.mjs'), 'utf8'),
       canonicalController,
@@ -577,10 +558,10 @@ test('finding producers and consumers bundle one calibrated finding rubric', asy
     'utf8',
   );
   const findingSkillNames = [
-    'acceptance-verify',
+    'browser-qa',
     'architecture-review',
-    'bugfix-loop',
-    'delivery-loop',
+    'end-to-end-bug-resolution',
+    'end-to-end-feature-delivery',
     'fix-findings',
     'release-readiness',
     'review',
@@ -616,24 +597,60 @@ test('finding producers and consumers bundle one calibrated finding rubric', asy
   assert.match(canonicalRubric, /Rejected as a finding:/);
 });
 
+test('standalone entry points must retain the one-way handoff guard', async () => {
+  for (const name of ['implement', 'debug']) {
+    const body = await readFile(path.join(root, 'plugin', 'skills', name, 'SKILL.md'), 'utf8');
+    const guard = expectedRequiredResponsibilityLines[name].find(line => line.startsWith('- Standalone only'));
+    assert.ok(guard);
+    assertSkillWorkspaceContract(name, body);
+    assert.throws(() => assertSkillWorkspaceContract(name, body.replace(guard, '')));
+  }
+});
+
 test('review and debug use explicit evidence-first workflows', async () => {
   const review = await readFile(path.join(root, 'plugin', 'skills', 'review', 'SKILL.md'), 'utf8');
   const debug = await readFile(path.join(root, 'plugin', 'skills', 'debug', 'SKILL.md'), 'utf8');
   assert.match(review, /## Workflow\n\n1\. Establish the exact baseline/);
-  assert.match(review, /6\. Read `references\/finding-rubric\.md`/);
+  assert.match(review, /Read `references\/finding-rubric\.md` for managed reviews/);
+  assert.match(review, /HEAD-bound evidence/);
   assert.match(debug, /## Workflow\n\n1\. Reproduce the symptom at the observed boundary/);
   assert.match(debug, /4\. Isolate the causal mechanism before patching/);
 });
 
-test('contract rejects deleted bugfix-loop workflow responsibilities', async () => {
-  for (const responsibility of expectedRequiredResponsibilityLines['bugfix-loop']) {
-    const result = await validateMutatedSkill('bugfix-loop', (content) => content.replace(
+test('contract rejects deleted end-to-end-bug-resolution workflow responsibilities', async () => {
+  for (const responsibility of expectedRequiredResponsibilityLines['end-to-end-bug-resolution']) {
+    const result = await validateMutatedSkill('end-to-end-bug-resolution', (content) => content.replace(
       `${responsibility}\n`,
       '',
     ));
     assertValidationFails(result, /must include each required responsibility line exactly once/);
   }
 });
+
+for (const name of ['end-to-end-feature-delivery', 'end-to-end-bug-resolution']) {
+  test(`${name} retains review, recovery and permission boundaries`, async () => {
+    const skill = path.join(root, 'plugin', 'skills', name);
+    const entry = await readFile(path.join(skill, 'SKILL.md'), 'utf8');
+    const exceptions = await readFile(path.join(skill, 'references', 'exceptions.md'), 'utf8');
+    assert.match(entry, /five batches, four fix cycles, one no-verdict retry/);
+    assert.match(entry, /Never repeat HEAD except that retry/);
+    assert.match(entry, /one leased bounded pass/);
+    assert.match(entry, /fresh project-scoped read-only reviewer/);
+    assert.match(entry, /references\/exceptions\.md/);
+    assert.match(exceptions, /BUDGET_EXHAUSTED/);
+    assert.match(exceptions, /monotonic and non-renewable/);
+    assert.match(exceptions, /strict control cannot execute or persist/);
+    if (name === 'end-to-end-feature-delivery') {
+      assert.match(exceptions, /never invoke the current host externally/);
+      assert.match(exceptions, /explicit per-run consent before sharing source/);
+    }
+    const result = await validateMutatedFixture(async (fixtureRoot) => {
+      const file = path.join(fixtureRoot, 'plugin', 'skills', name, 'references', 'exceptions.md');
+      await writeFile(file, exceptions.replace('BUDGET_EXHAUSTED', 'CONTINUE'));
+    });
+    assertValidationFails(result, /must preserve each exception and recovery rule/);
+  });
+}
 
 for (const name of ['fix-findings', 'review']) {
   test(`${name} returns control without starting a nested workflow`, async () => {
@@ -699,7 +716,7 @@ for (const name of ['handoff']) {
   });
 }
 
-for (const name of ['bugfix-loop', 'delivery-loop']) {
+for (const name of ['end-to-end-bug-resolution', 'end-to-end-feature-delivery']) {
   test(`${name} remains discoverable from explicit natural-language workflow intent`, async () => {
     const metadata = await readFile(
       path.join(root, 'plugin', 'skills', name, 'agents', 'openai.yaml'),
@@ -751,14 +768,14 @@ test('package validation rejects a drifted bundled branch naming contract', asyn
       fixtureRoot,
       'plugin',
       'skills',
-      'delivery-loop',
+      'end-to-end-feature-delivery',
       'references',
       'branch-naming.md',
     );
     const content = await readFile(bundledPath, 'utf8');
     await writeFile(bundledPath, `${content}\nDrifted copy.\n`, 'utf8');
   });
-  assertValidationFails(result, 'delivery-loop must bundle the canonical branch naming contract');
+  assertValidationFails(result, 'end-to-end-feature-delivery must bundle the canonical branch naming contract');
 });
 
 test('package validation rejects a drifted bundled delegation selection contract', async () => {
@@ -767,14 +784,14 @@ test('package validation rejects a drifted bundled delegation selection contract
       fixtureRoot,
       'plugin',
       'skills',
-      'bugfix-loop',
+      'end-to-end-bug-resolution',
       'references',
       'delegation-selection.md',
     );
     const content = await readFile(bundledPath, 'utf8');
     await writeFile(bundledPath, `${content}\nDrifted copy.\n`, 'utf8');
   });
-  assertValidationFails(result, 'bugfix-loop must bundle the canonical delegation selection contract');
+  assertValidationFails(result, 'end-to-end-bug-resolution must bundle the canonical delegation selection contract');
 });
 
 test('portable resource sync restores workspace, finding, evidence, and controller resources', async () => {
@@ -792,7 +809,7 @@ test('portable resource sync restores workspace, finding, evidence, and controll
       fixtureRoot,
       'plugin',
       'skills',
-      'bugfix-loop',
+      'end-to-end-bug-resolution',
       'scripts',
       'loop-controller.mjs',
     );
@@ -808,7 +825,7 @@ test('portable resource sync restores workspace, finding, evidence, and controll
       fixtureRoot,
       'plugin',
       'skills',
-      'delivery-loop',
+      'end-to-end-feature-delivery',
       'references',
       'evidence-contract.md',
     );
@@ -816,7 +833,7 @@ test('portable resource sync restores workspace, finding, evidence, and controll
       fixtureRoot,
       'plugin',
       'skills',
-      'bugfix-loop',
+      'end-to-end-bug-resolution',
       'references',
       'branch-naming.md',
     );
@@ -824,7 +841,7 @@ test('portable resource sync restores workspace, finding, evidence, and controll
       fixtureRoot,
       'plugin',
       'skills',
-      'bugfix-loop',
+      'end-to-end-bug-resolution',
       'references',
       'delegation-selection.md',
     );
@@ -832,8 +849,8 @@ test('portable resource sync restores workspace, finding, evidence, and controll
     await writeFile(
       skillPath,
       content.replace(
-        'Read `references/workspaces.md` once per agent task',
-        'Read `../../references/workspaces.md` once per Codex task',
+        workspaceSection,
+        '## Workspace protocol\n\nRead `../../references/workspaces.md` once per Codex task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.',
       ),
       'utf8',
     );
@@ -1549,7 +1566,7 @@ test('conditional references stay portable without inflating the shared entry ru
     assert.equal(await readFile(path.join(root, 'plugin/skills', skill, 'references/durable-workspaces.md'), 'utf8'), durable);
   }
   const result = await validateMutatedFixture(async (fixtureRoot) => {
-    await writeFile(path.join(fixtureRoot, 'plugin/skills/retro/references/durable-workspaces.md'), 'drifted');
+    await writeFile(path.join(fixtureRoot, 'plugin/skills/retrospective/references/durable-workspaces.md'), 'drifted');
   });
-  assertValidationFails(result, 'retro must bundle the canonical durable workspace protocol');
+  assertValidationFails(result, 'retrospective must bundle the canonical durable workspace protocol');
 });

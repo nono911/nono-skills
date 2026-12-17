@@ -7,35 +7,35 @@ description: Use when designing a user-facing screen, implementing visible layou
 
 ## Purpose
 
-Make the primary task clear at a glance and make related elements feel like they belong together. Match the product, not a preferred visual style.
+For working UI code, including standalone HTML, load `implement` before editing unless already active. Use one pass: it owns code and proof, this skill owns visuals. If unavailable, implement within scope and verify behavior directly. Advice, mockups, design-mockup previews and read-only reviews never trigger implementation.
 
 ## Workspace protocol
 
-Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read `references/workspaces.md` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.
 
 ## Inputs
 
-The user's task, affected screen and states, approved design if supplied, and the closest existing product pattern. Use realistic content and the project's own controls and tokens.
+Task, realistic content, states, approved design, current product patterns and tokens.
 
 ## Outputs
 
-For design advice, give a scoped recommendation without editing. For authorized implementation, deliver the adjusted UI and briefly identify what rendered surface, size and state you inspected, what you corrected, and any unverified condition.
+For advice, recommend without editing. For implementation, report rendered sizes, states, corrections and evidence gaps.
 
 ## Rules
 
-- Choose a visual direction before composing. For an existing product, inspect a representative screen and its components; carry its recognizable type, spacing, imagery and color roles forward. For a new product, let the audience, content and decision guide which of those elements leads and which recedes. Make that choice in the draft rather than adding a moodboard, decorative copy or a round of theme approval by default.
-- Before drafting a new screen or redesign, use a real content example to finish “The user needs to ___ using ___.” Choose components by that relationship: align shared attributes for comparison, lead with the work itself for visual browsing, or place guidance beside the input it explains. Use the product’s own type, density and accent roles. Borrow the reason a reference works, not its palette or arrangement. For competing triage and lookup needs, see [the project-triage comparison](references/project-triage.md).
-- Compose each supported width for the same task. On a wide screen, keep information visible together when people cross-reference it; keep a single reading path when that serves them better. On a narrow screen, preserve the cues that bind each item to its details and give the next needed action room. Use persistent navigation for frequent destination switches, not local filters; preserve the place people return to.
-- For mobile comparisons, give the values that decide the choice enough size and space to scan across the options under consideration. Keep each value tied to its option. If space is tight, condense repeated or secondary details before shrinking decisive values; fitting everything in one viewport is not the goal. Try a realistic choice on the rendered phone at normal zoom: can you spot the deciding differences and explain your pick without scrolling back to recall a value?
-- For a whole-screen draft, look at the rendered opening viewport at each intended width before interacting. What actually catches the eye first? Is that what the person needs to make their next decision? If a header, metric or accent wins over the deciding content, change the composition or relative emphasis and look again at the same width. A local control fix doesn't reopen this decision.
+- Inspect an existing screen and match its visual language. For new work, choose type, spacing, imagery, color and density for the audience and task. Borrow why a reference works, not its palette or layout.
+- Use real content to decide what belongs together. Align shared attributes for comparison, lead with the work for visual browsing, put help near its input. For competing triage and lookup see [project triage](references/project-triage.md).
+- Compose each width for the same job. Keep cross-referenced details together on wide screens. On phones, bind details to their item and leave room for action. Reserve persistent navigation for frequent destination switches and restore the previous place.
+- Mobile comparisons: at normal zoom, can you read and compare decisive values across options without scrolling back to remember? Tie each to its option. Condense secondary details before shrinking key values; no fixed layout or single-viewport requirement.
+- For whole screens, inspect the first viewport at each intended width before acting. If decorative copy, headers or accents distract from deciding content, reduce their emphasis and recheck. Keep local fixes local.
 - With realistic content, pick a specific item, identify its details without relying on color, and perform the primary task. Try the switch and return when the task depends on it.
-- On an existing screen, keep the product's visual language and any approved design. If everything competes for attention, try reducing secondary emphasis before introducing another style. A local fix need not reopen the page design.
-- Open the actual changed screen in the available browser, simulator or app preview and inspect its rendered image. Start at page scale: follow the reading order, grouping, alignment, whitespace and visual weight. Give content the space its job requires; balance does not mean equal columns.
+- Use an available preview directly. Combine the browser capability check with the first render. On an explicit host denial, don't retry the same blocked capability across engines. Use an independent permitted preview if available; otherwise verify behavior safely and report visual proof missing.
+- Inspect the rendered screen at applicable desktop and phone widths in one session. Check reading order, grouping, alignment, whitespace and weight. Balance need not mean equal columns.
 - Inspect the affected cluster closely: compare control edges, text baselines, perceived heights and gaps. Correct accidental differences, not deliberate hierarchy.
-- For a dropdown, inspect two gaps on the rendered control: the longest realistic label to the nearest visible chevron stroke, and the outermost painted tip to the trailing border. Ignore transparent space inside the SVG box when judging either gap. Compare the latter with the leading text inset and neighboring controls; keep it optically balanced even for a short label. Text padding alone may not move a native indicator. Prefer the project's select pattern, preserve keyboard and focus behavior, and recheck at the same width after adjusting.
-- Inspect the state and width most likely to break the composition. Preserve usable targets and visible focus. When changing an interaction, operate the control through its changed state (for example, select a long value by keyboard and check where focus lands). A spacing-only fix does not need a full journey test.
-- During implementation, fix observed in-scope imbalance without waiting for another request, then render the affected view again. Stop when the concrete issue is resolved; do not redesign neighboring screens or repeat unchanged checks. Reuse the same evidence for acceptance where applicable.
-- CSS measurements, DOM assertions and passing functional tests do not establish visual balance. If rendering is unavailable, name the missing view and do not claim it was visually verified. A screenshot alone is not evidence of task usability.
+- For dropdowns read [the optical check](references/dropdown.md): judge label-to-chevron and chevron-to-edge gaps from painted strokes, not the SVG box.
+- Try the most fragile width and state. Check usable targets, keyboard operation and visible focus for changed interactions.
+- Correct in-scope imbalance automatically, render again at the same width and state, and stop once resolved. Reuse valid evidence.
+- DOM metrics and passing tests cannot prove balance; screenshots alone cannot prove usability. Disclose any view you could not render.
 
 ## Decision-log updates
 

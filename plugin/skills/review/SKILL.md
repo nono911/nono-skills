@@ -1,49 +1,44 @@
 ---
 name: review
-description: Use for a general objective code, diff, PR, or fix review without edits; use architecture-review or security-review when either is the primary assessment objective.
+description: Use for read-only review of code, diffs, PRs or fixes, including local probes against a spec. Batch source, spec and tests. For targeted re-review, probe the change before reading unchanged modules. Excludes specialist audits.
 ---
 
 # Review
 
 ## Purpose
 
-Find actionable correctness, compatibility, security, reliability, and maintainability defects in the requested change or scope. Review is read-only.
+Find supported defects without editing. Code-to-spec checks belong here; reserve `browser-qa` for a separately requested running user journey.
 
 ## Workspace protocol
 
-Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read `references/workspaces.md` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.
 
 ## Inputs
 
-- Review baseline and target: diff, commit, branch, files, or stated behavior
-- Requirements, acceptance criteria, applicable instructions, tests, and runtime evidence
-- Existing findings and decision records
+Current target and baseline, contract, applicable rules, tests and prior findings.
 
 ## Outputs
 
-- Findings ordered `critical`, `high`, `medium`, then `low`
-- Standalone findings show severity, location, impact, supporting evidence, and remediation concisely; include stable IDs and structured fields when a caller or durable tracker requires them
-- Residual risks and verification gaps; explicitly state when no actionable findings remain
+Standalone: lead with findings by severity. One compact bullet per cause: location, impact, expected vs actual example per failure mode, remedy. Keep every defect and material gap; omit case tables and recaps.
+
+Clean standalone verdict: two sentences, no headings, tables or test inventories unless requested. State no actionable findings in scope, then the strongest evidence and any limits. Missing essential proof means inconclusive, not clean.
 
 ## Workflow
 
-1. Establish the exact baseline, target, requirements, and review boundary.
-2. Inspect the complete current diff or artifact before forming a verdict; do not rely on an assumed stale state.
-3. Trace affected runtime, data, compatibility, and failure paths beyond the diff when needed to prove impact.
-4. Evaluate relevant tests and runtime evidence, including important behavior the change leaves untested.
-5. Compare observed behavior with acceptance criteria, public contracts, and repository rules.
-6. Read `references/finding-rubric.md` and apply its evidence and severity thresholds. Use concise prose for standalone advice; return the full schema and HEAD-bound evidence when a controller, tracker, or caller requires it. State when no actionable findings remain, and preserve severity while labeling insufficient evidence.
+1. Establish the exact baseline and inspect the complete requested diff or artifact. Batch spec, source, tests and any required rubric in the first read. Skip redundant inventory.
+2. Standalone re-review with a known delta: inspect all changes since review. Reproduce prior IDs and probe regressions through affected public behavior. Don't sweep unchanged modules: follow specific callers or dependencies only to resolve an open impact question. Widen for shared contracts or uncertain impact. Unknown delta, explicit full review or managed loop: review the full requested scope afresh.
+3. Challenge accepted and rejected inputs, representation limits and state transitions even with green tests. Batch public probes and any coverage probe in one call where practical; print counts and counterexamples. Reuse a trusted suite pass only for identical inputs, environment, snapshot and coverage. Cite reuse; rerun required or uncertain checks. Never reuse a managed verdict.
+4. Standalone: no extra references for ID updates, duplicates or a CLEAN verdict. Map each ID to current proof; group duplicates by cause. Use inline severity (critical: severe harm; high: material contract breach; medium: localized edge failure; low: minor, nonblocking).
+5. Read `references/finding-rubric.md` for managed reviews, required finding schemas or disputed/unclear severity only. Supply stable IDs, full schema and HEAD-bound evidence where required.
 
 ## Guardrails
 
-- Prioritize defects over style preferences. Do not invent issues for report completeness.
-- Distinguish verified defects from questions and speculative risks.
-- Do not modify code or mark a finding fixed without evidence.
+- For material changed guards, would removing one leave tests green? A distinguishing fixture and assertion suffice. If unclear, probe the riskiest gap in memory or isolated scratch when safe. Never edit reviewed files. Separate supported coverage gaps from defects; no blanket mutations.
+- Never edit code. Report only supported, in-scope defects. Separate insufficient evidence from actionable findings without lowering severity. Never mark fixed without proof.
 - When called by an orchestrating loop, perform one bounded review pass and return. Never invoke or request another review, fix, delivery, bugfix, or delegated workflow; only the parent decides the next phase.
 
 ## Decision-log updates
 
-Record only review-scope interpretations or accepted risk decisions that future work must preserve.
 When durable state is approved, track defects and their lifecycle in the selected work item's findings.md and append only review-scope or accepted-risk decisions to decisions.md; otherwise report them in the final response.
 
 ## Escalate to the human

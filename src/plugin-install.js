@@ -6,7 +6,7 @@ import { checkRegistration, readRegistration } from './codex.js';
 import { listFiles } from './fs-safe.js';
 import {
   createOwnershipManifest, readMarketplace, restoreMarketplaceEntry, upsertMarketplaceEntry,
-  verifyOwnership, writeJsonAtomic,
+  verifyOwnership, withInstallerLock, writeJsonAtomic,
 } from './plugin-state.js';
 
 const PLUGIN_NAME = 'engineering';
@@ -30,22 +30,25 @@ function withCachebuster(version, cachebuster) {
   return `${version.split('+')[0]}+codex.${cachebuster}`;
 }
 
-async function restoreRegistration(run, marketplace, previous, attemptedVersion, confirmed) {
-  const id = `${PLUGIN_NAME}@${marketplace}`;
-  // A failed add can already have replaced the Codex cache. Don't remove a
-  // registration that never changed, or one belonging to a different update.
-  if (!confirmed) {
-    let current;
-    try {
-      current = await readRegistration(run, marketplace);
-    } catch (error) {
-      // Reinstall a known prior version, but never guess what to remove.
-      if (!previous) throw error;
-    }
-    if (!current && !previous) return;
-    if (previous && current?.installed === true && current.version === previous.version && current.enabled === previous.enabled) return;
-    if (current && current.version !== attemptedVersion) throw new Error('Unexpected registration version; left it untouched');
+async function needsRegistrationRestore(run, marketplace, previous, attemptedVersion) {
+  let current;
+  try {
+    current = await readRegistration(run, marketplace);
+  } catch (error) {
+    // A timed-out update can be repaired from a known previous installation.
+    // Never remove an unknown registration after a first install.
+    if (!previous) throw error;
+    return true;
   }
+  if (!current) return Boolean(previous);
+  if (previous && current.installed === true && current.version === previous.version &&
+      current.enabled === previous.enabled) return false;
+  if (current.version !== attemptedVersion) throw new Error('Unexpected registration version');
+  return true;
+}
+
+async function restoreRegistration(run, marketplace, previous) {
+  const id = `${PLUGIN_NAME}@${marketplace}`;
   const result = await run(['plugin', previous ? 'add' : 'remove', id]);
   if (result.code !== 0) throw new Error(result.stderr || 'registration restore failed');
   if (previous) {
@@ -57,12 +60,14 @@ async function restoreRegistration(run, marketplace, previous, attemptedVersion,
 }
 
 async function transact(context, requireExisting) {
-  const { home, packageRoot, runCodex, packageVersion } = context;
-  if (!context.dryRun) {
-    const preflight = await runCodex(['--version']);
-    if (preflight.code !== 0) throw new Error(`Codex CLI is unavailable: ${preflight.stderr || 'version check failed'}`);
-  }
+  if (context.dryRun) return applyPlugin(context, requireExisting);
+  const preflight = await context.runCodex(['--version']);
+  if (preflight.code !== 0) throw new Error(`Codex CLI is unavailable: ${preflight.stderr || 'version check failed'}`);
+  return withInstallerLock(context.home, () => applyPlugin(context, requireExisting));
+}
 
+async function applyPlugin(context, requireExisting) {
+  const { home, packageRoot, runCodex, packageVersion } = context;
   const pluginsRoot = path.join(home, 'plugins');
   const destination = path.join(pluginsRoot, PLUGIN_NAME);
   const statePath = path.join(destination, '.installer-state.json');
@@ -97,7 +102,7 @@ async function transact(context, requireExisting) {
   let installedStage = false;
   let marketEdit;
   let attemptedVersion;
-  let registrationSucceeded = false;
+  let manifest;
   try {
     await cp(path.join(packageRoot, 'plugin'), stage, { recursive: true, errorOnExist: true });
     const pluginJsonPath = path.join(stage, '.codex-plugin', 'plugin.json');
@@ -105,7 +110,7 @@ async function transact(context, requireExisting) {
     plugin.version = withCachebuster(plugin.version, cachebuster);
     await writeJsonAtomic(pluginJsonPath, plugin);
     const files = await listFiles(stage);
-    const manifest = await createOwnershipManifest({
+    manifest = await createOwnershipManifest({
       packageVersion,
       pluginVersion: plugin.version,
       marketplaceName,
@@ -142,7 +147,6 @@ async function transact(context, requireExisting) {
     attemptedVersion = plugin.version;
     const registration = await runCodex(['plugin', 'add', pluginId]);
     if (registration.code !== 0) throw new Error(registration.stderr || 'Codex plugin registration failed');
-    registrationSucceeded = true;
     const verification = await checkRegistration(runCodex, marketplaceName, plugin.version);
     if (!verification.registered) throw new Error(verification.error);
     if (unchanged) return { status: change === 'unchanged' ? 'unchanged' : 'repaired', pluginVersion: plugin.version };
@@ -150,12 +154,28 @@ async function transact(context, requireExisting) {
     return { status: destinationExists ? 'updated' : 'installed', pluginVersion: plugin.version };
   } catch (error) {
     await rm(stage, { recursive: true, force: true });
+    let restore = false;
+    try {
+      if (attemptedVersion) {
+        restore = await needsRegistrationRestore(runCodex, marketplaceName, previous, attemptedVersion);
+      }
+      if (installedStage || attemptedVersion) {
+        const expected = installedStage ? manifest : oldState;
+        if (!isDeepStrictEqual(await readJson(statePath), expected) ||
+            !(await verifyOwnership(expected, destination)).valid) {
+          throw new Error('Plugin source changed during installation');
+        }
+      }
+    } catch (conflict) {
+      const recovery = movedExisting ? `; backup retained at ${backup}` : '';
+      throw new Error(`${error.message}; rollback stopped: ${conflict.message}${recovery}`);
+    }
     if (installedStage) await rm(destination, { recursive: true, force: true });
     if (movedExisting && await exists(backup)) await rename(backup, destination);
     const failures = [];
-    if (attemptedVersion) {
+    if (restore) {
       try {
-        await restoreRegistration(runCodex, marketplaceName, previous, attemptedVersion, registrationSucceeded);
+        await restoreRegistration(runCodex, marketplaceName, previous);
       } catch (failure) {
         failures.push(`Codex rollback failed: ${failure.message}`);
       }

@@ -11,7 +11,7 @@ Resolve accepted findings at their root cause, preserve intended behavior, and p
 
 ## Workspace protocol
 
-Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read `references/workspaces.md` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.
 
 ## Inputs
 
@@ -27,13 +27,13 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 
 ## Rules
 
-- Read `references/finding-rubric.md` before accepting the supplied queue; fix only evidence-supported findings dispositioned `actionable` for the current scope. Never fix residual or `unvalidated` items inside the current batch.
-- Reproduce or independently validate each finding before changing code.
+- For standalone fixes, validate the supplied claims together against the affected path. Use focused failing regression tests as reproduction where practical. For managed batches, severity disputes or tracked findings, read `references/finding-rubric.md` before triage. Fix only supported, in-scope actionable defects; never fix residual, low or unvalidated items in a batch.
+- Check each claim against the current revision and contract. If the evidence contradicts it, return the counterexample and disposition instead of editing to satisfy a preference. Escalate unresolved material disputes.
 - Fix the causal path, not only the visible symptom.
 - Handle findings in risk order unless dependencies require another sequence.
 - Keep unrelated refactors separate.
 - Return `not-reproducible`, `out-of-scope`, or `accepted-risk` only with supporting evidence or human approval; never close by assertion.
-- When called by an orchestrating loop, handle one supplied finding batch and return dispositions and verification. Never invoke or request `review`, `delivery-loop`, `bugfix-loop`, or another fix loop; only the parent decides the next phase.
+- When called by an orchestrating loop, handle one supplied finding batch and return dispositions and verification. Never invoke or request `review`, `end-to-end-feature-delivery`, `end-to-end-bug-resolution`, or another fix loop; only the parent decides the next phase.
 - When standalone, recommend re-review when warranted but do not start another workflow without explicit authorization.
 
 ## Decision-log updates

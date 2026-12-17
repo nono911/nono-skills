@@ -19,10 +19,10 @@ import {
   selectAgentProviders,
   setAgentProviderEnabled,
   setAgentProviderPolicy,
-} from '../plugin/skills/delivery-loop/scripts/agent-bridge.mjs';
+} from '../plugin/skills/end-to-end-feature-delivery/scripts/agent-bridge.mjs';
 import {
   reviewSchema,
-} from '../plugin/skills/delivery-loop/scripts/provider-contract.mjs';
+} from '../plugin/skills/end-to-end-feature-delivery/scripts/provider-contract.mjs';
 
 const help = {
   claude: [

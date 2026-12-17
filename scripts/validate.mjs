@@ -11,6 +11,7 @@ import {
 } from '../src/plugin-contract.js';
 import {
   assertSkillWorkspaceContract,
+  assertLoopExceptions,
   expectedDurableEndings,
 } from '../src/skill-contract.js';
 import { loadSkillEvalCorpus } from '../src/skill-eval.js';
@@ -39,17 +40,17 @@ const delegationSelection = await readFile(path.join(root, 'plugin', 'references
 const loopController = await readFile(path.join(root, 'plugin', 'runtime', 'loop-controller.mjs'), 'utf8');
 const evidenceContract = await readFile(path.join(root, 'plugin', 'runtime', 'evidence-contract.md'), 'utf8');
 const findingSkillNames = new Set([
-  'acceptance-verify',
+  'browser-qa',
   'architecture-review',
-  'bugfix-loop',
-  'delivery-loop',
+  'end-to-end-bug-resolution',
+  'end-to-end-feature-delivery',
   'fix-findings',
   'release-readiness',
   'review',
   'security-review',
 ]);
 const verification = await readFile(path.join(root, 'plugin', 'references', 'verification.md'), 'utf8');
-const verificationSkills = new Set(['implement', 'test', 'release-readiness', 'delivery-loop', 'bugfix-loop']);
+const verificationSkills = new Set(['implement', 'test', 'release-readiness', 'end-to-end-feature-delivery', 'end-to-end-bug-resolution']);
 const explicitSkillNames = new Set(['handoff']);
 assertWorkspaceProtocolContract(workspaceProtocol);
 assertDurableWorkspaceProtocolContract(durableWorkspaceProtocol);
@@ -126,7 +127,10 @@ for (const relative of skillFiles) {
       `${expectedName} must require explicit invocation`,
     );
   }
-  if (expectedName === 'delivery-loop' || expectedName === 'bugfix-loop') {
+  if (expectedName === 'end-to-end-feature-delivery' || expectedName === 'end-to-end-bug-resolution') {
+    assertLoopExceptions(expectedName, await readFile(
+      path.join(skillRoot, expectedName, 'references', 'exceptions.md'), 'utf8',
+    ));
     assert.equal(
       await readFile(path.join(skillRoot, expectedName, 'scripts', 'loop-controller.mjs'), 'utf8'),
       loopController,

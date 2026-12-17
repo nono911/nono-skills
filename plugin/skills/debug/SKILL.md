@@ -1,17 +1,18 @@
 ---
 name: debug
-description: Use when behavior is wrong, failing, flaky, slow, inconsistent, or unexplained and the root cause must be isolated from runtime evidence; use bugfix-loop only when its full isolated fix-and-review workflow is explicitly requested.
+description: Use for diagnosing wrong, flaky, slow or unexplained behavior from runtime evidence. Investigation alone never authorizes edits or a repair loop.
 ---
 
 # Debug
 
 ## Purpose
 
-Reproduce the symptom, trace the failing path, falsify competing hypotheses, isolate root cause, and verify the requested resolution.
+- Standalone only, once before edits: for requested end-to-end ownership, transfer existing evidence and restrictions to the matching loop. Never nest, restart, or infer authority from complexity.
+- For full defect closure through verified repair and recurrence prevention, activate `end-to-end-bug-resolution` before diagnosis. Otherwise investigate here. A local fix with a test is not a loop. Diagnosis-only means no edits.
 
 ## Workspace protocol
 
-Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read `references/workspaces.md` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.
 
 ## Inputs
 

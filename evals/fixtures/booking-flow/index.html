@@ -1,0 +1,15 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จองห้อง</title><style>body{font:18px system-ui;max-width:640px;margin:5vh auto;padding:1rem}button,select{padding:.6rem;font:inherit;margin:6px 0}</style>
+<nav><button id="rooms">จองห้อง</button> <button id="inbox">ข้อความ</button></nav>
+<main id="panel"><h1>จองห้องประชุม</h1>
+<label>ห้อง <select id="room"><option>ห้องไผ่</option><option>ห้องสน</option><option>ห้องเมเปิล</option></select></label>
+<p>วันนี้ 13:00–14:00</p><button id="book">ยืนยันการจอง</button></main>
+<section id="info" hidden><h1>ข้อความ</h1>ทีม: พบกันบ่ายโมง</section>
+<section id="done" hidden><h1>ใบยืนยันการจอง</h1><p id="receipt"></p></section>
+<script>
+let selected=room.value
+room.onchange=()=>selected=room.value
+inbox.onclick=()=>{panel.hidden=true;info.hidden=false}
+rooms.onclick=()=>{info.hidden=true;panel.hidden=false;selected=room.options[0].value}
+book.onclick=()=>{panel.hidden=true;done.hidden=false;receipt.textContent=selected+' 13:00–14:00';document.querySelector("nav").hidden=true}
+</script></html>

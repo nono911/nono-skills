@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 
 export const workspaceSection = `## Workspace protocol
 
-Read \`references/workspaces.md\` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.`;
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read \`references/workspaces.md\` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.`;
 
 export const expectedDurableEndings = Object.freeze({
-  'design-board': "When durable state is approved, record accepted design decisions in the selected work item's decisions.md; otherwise keep open questions on the board.",
-  'journey-review': "When durable state is approved, record material coverage gaps in the selected work item's findings.md; otherwise report them on the board.",
-  'acceptance-verify': "When durable state is approved, update the selected work item's findings.md with scenario status, sanitized reproduction evidence, and verification gaps and append material environment, test-boundary, or accepted-risk decisions to decisions.md; otherwise report them in the final response.",
+  'design-mockup': "When durable state is approved, record accepted design decisions in the selected work item's decisions.md; otherwise keep open questions on the board.",
+  'journey-board': "When durable state is approved, record material coverage gaps in the selected work item's findings.md; otherwise report them on the board.",
+  'browser-qa': "When durable state is approved, update the selected work item's findings.md with scenario status, sanitized reproduction evidence, and verification gaps and append material environment, test-boundary, or accepted-risk decisions to decisions.md; otherwise report them in the final response.",
   'api-design': "When durable state is approved, append contract choices and compatibility consequences to the selected work item's decisions.md; otherwise include them in the final response.",
   'architecture-review': "When durable state is approved, append structural tradeoffs or accepted architecture risk to the selected work item's decisions.md and track actionable defects in findings.md; otherwise report them in the final response.",
   brainstorm: "When durable state is approved, append the accepted direction, recurring tradeoffs, assumptions, and next experiment to the selected work item's decisions.md; otherwise include them in the final response.",
-  'bugfix-loop': "When durable state is approved, update the selected work item's findings.md with reproduction, root-cause, regression, review-round, and verification evidence and append material remediation or accepted-risk decisions to decisions.md; otherwise report loop state and decisions in the final response.",
+  'end-to-end-bug-resolution': "When durable state is approved, update the selected work item's findings.md with reproduction, root-cause, regression, review-round, and verification evidence and append material remediation or accepted-risk decisions to decisions.md; otherwise report loop state and decisions in the final response.",
   'communicate-clearly': "When durable state is approved, append only communication choices that change scope, ownership, acceptance, or stakeholder action to the selected work item's decisions.md; otherwise return the communication in the final response.",
   'database-design': "When durable state is approved, append invariant, consistency, migration, and operational choices to the selected work item's decisions.md; otherwise include them in the final response.",
   debug: "When durable state is approved, append the validated root cause, rejected material hypotheses, and consequential fix choices to the selected work item's decisions.md and create handoff.md only when work remains; for a selected approved durable work item with an existing plan.md, update only relevant plan-item status and verification evidence for the performed debugging scope, never invent unrelated work, and do not mark the work completed unless the workspace lifecycle criteria are satisfied; otherwise include material decisions and performed-scope verification in the final response.",
-  'delivery-loop': "When durable state is approved, update the selected work item's findings.md with review-round status and verification evidence and append material remediation or accepted-risk decisions to decisions.md; otherwise report loop state and decisions in the final response.",
+  'end-to-end-feature-delivery': "When durable state is approved, update the selected work item's findings.md with review-round status and verification evidence and append material remediation or accepted-risk decisions to decisions.md; otherwise report loop state and decisions in the final response.",
   estimate: "When durable state is approved, append scope interpretations, estimation model changes, and accepted schedule tradeoffs to the selected work item's decisions.md; otherwise include them in the final response.",
   'fix-findings': "When durable state is approved, update the selected work item's findings.md with status and verification evidence, and append material remediation tradeoffs to decisions.md; otherwise report state changes and decisions in the final response.",
   handoff: "When durable state is approved and work remains or ownership changes, update the selected work item's handoff.md with the continuation packet; otherwise return the packet in the final response.",
@@ -24,7 +24,7 @@ export const expectedDurableEndings = Object.freeze({
   plan: "When durable state is approved, append the decision to the selected work item's `decisions.md`; otherwise include it in the final response.",
   refactor: "When durable state is approved, append boundary changes, compatibility assumptions, and accepted tradeoffs to the selected work item's decisions.md; for a selected approved durable work item with an existing plan.md, update only relevant plan-item status and verification evidence for the performed refactoring scope, never invent unrelated work, and do not mark the work completed unless the workspace lifecycle criteria are satisfied; otherwise include material decisions and performed-scope verification in the final response.",
   'release-readiness': "When durable state is approved, append only accepted release risk, waivers, rollback choices, and readiness-scope decisions to the selected work item's decisions.md; otherwise include them in the final response.",
-  retro: "When durable state is approved, append accepted environment changes, supporting evidence, and follow-up measurements to the selected work item's decisions.md; otherwise return recommendations in chat.",
+  retrospective: "When durable state is approved, append accepted environment changes, supporting evidence, and follow-up measurements to the selected work item's decisions.md; otherwise return recommendations in chat.",
   review: "When durable state is approved, track defects and their lifecycle in the selected work item's findings.md and append only review-scope or accepted-risk decisions to decisions.md; otherwise report them in the final response.",
   'security-review': "When durable state is approved, track sanitized vulnerabilities in the selected work item's findings.md and append accepted security tradeoffs, threat assumptions, compensating controls, or risk acceptance to decisions.md; otherwise report them in the final response.",
   test: "When durable state is approved, append material test-boundary, fidelity, or coverage-risk decisions to the selected work item's decisions.md; for a selected approved durable work item with an existing plan.md, update only relevant plan-item status and verification evidence for the performed testing scope, never invent unrelated work, and do not mark the work completed unless the workspace lifecycle criteria are satisfied; otherwise include material decisions and performed-scope verification in the final response.",
@@ -33,14 +33,66 @@ export const expectedDurableEndings = Object.freeze({
 });
 
 export const expectedSkillWordBudgets = Object.freeze({
-  'acceptance-verify': 1100,
-  'bugfix-loop': 1500,
+  'browser-qa': 700,
+  'end-to-end-bug-resolution': 600,
   'communicate-clearly': 650,
-  'delivery-loop': 1500,
+  'end-to-end-feature-delivery': 600,
+  'design-mockup': 900,
+  implement: 450,
+  plan: 500,
+  'ui-design': 650,
   handoff: 550,
-  retro: 600,
+  retrospective: 600,
   'write-guide': 850,
 });
+
+const recurrenceRule = "- Orchestrator: invoke `retrospective` once per run only on fresh evidence of the same symptom after its attempted fix. Add scoped regression tests during authorized fixes without asking. Stop for repeated findings, conflict or product decisions.";
+const standaloneRouting = "- Standalone only, once before edits: for requested end-to-end ownership, transfer existing evidence and restrictions to the matching loop. Never nest, restart, or infer authority from complexity.";
+
+const controlledLoopRules = Object.freeze([
+  "- Check criteria, authority, base, worktrees, HEAD and changes. Preserve unrelated work; check identity and remote before every commit.",
+  "- Reuse host isolation without nesting/renaming; otherwise follow `references/branch-naming.md`. Never move detached tasks or reuse checked-out branches.",
+  "- User, repository and host restrictions prevail. Push, merge, release, deploy, external mutation, worktree removal and branch deletion require separate authority.",
+  "- Require isolated read-only review capability before edits. Default Native without asking. Before delegation read `references/delegation-selection.md`. For external requests read `references/exceptions.md` before probing; require per-run consent.",
+  "- Never edit state or bypass rejection. On control failure, legacy runs or exhaustion stop and follow `references/exceptions.md`.",
+  "- Lease exact HEAD and matched capabilities. Activate `review` on a fresh project-scoped read-only reviewer. Require CLEAN or structured findings; no self-certification.",
+  "- Orchestrator alone transitions. Children: one leased bounded pass without mutation, delegation or recursion.",
+  "- Read `references/finding-rubric.md` before triage. Ingest findings; preserve severity and disputes. Record dispositions before edits. Exclude low, unrelated and unsupported items.",
+  "- Validate scope; activate `fix-findings` once per actionable batch. Commit verified fixes once; amend only that unpushed fix commit thereafter. Ingest HEAD and proof before fresh review.",
+  "- Sequential only: five batches, four fix cycles, one no-verdict retry. Never repeat HEAD except that retry (same batch, fresh lease). Persist counters across resumes, permissions and providers.",
+  recurrenceRule,
+  "- After clean review follow `references/verification.md`; refresh missing or stale checks. Re-review changes within budget or stop. Complete via controller only after final proof passes.",
+  "- Preserve worktrees. Report CLEAN or CLEAN_WITH_RESIDUALS, commits, proof, budgets, checks, delegation, risks and residuals with severity, disposition, reason code and location.",
+]);
+
+const recoveryRules = Object.freeze([
+  "- Use host-native frontmatter names; never assume a literal invocation prefix. Load companions by phase and specialists only for changed risk. Capability plans are advisory; limits never expand.",
+  "- If independent review is unavailable, stop without switching providers or claiming CLEAN.",
+  "- For active v1, show its ID and request approval for a linked v2 successor. Never purge evidence or offload controller operation.",
+  "- If strict control cannot execute or persist, stop. Ordinary fallback requires consent; never claim bounded independent completion.",
+  "- Controller counters are monotonic and non-renewable. Preserve IDs, events, leases and snapshots. Never start future reviews in advance.",
+  "- If fifth-batch triage confirms an actionable defect, accept the controller's `BUDGET_EXHAUSTED` transition. Stop mutations; report recovery. A narrower linked run requires approval and cannot clean this run.",
+]);
+
+export const loopExceptionRules = Object.freeze({
+  'end-to-end-feature-delivery': Object.freeze([
+    ...recoveryRules,
+    "- Probe or invoke external providers only after External, Hybrid, named provider or options requests. Read `references/agent-delegation.md`; require explicit per-run consent before sharing source; never invoke the current host externally. Respect approved external call limits.",
+    "- Match enforceable capabilities; isolate writers, one writer per file boundary. Orchestrator owns integration, verification and Git.",
+  ]),
+  'end-to-end-bug-resolution': Object.freeze([
+    ...recoveryRules,
+    "- Original agent owns diagnosis, fixes and Git. Delegate only independent read-only review or justified specialist checks. Match enforceable capabilities. External providers require explicit consent.",
+  ]),
+});
+
+export function assertLoopExceptions(name, content) {
+  const lines = authoritativeLines(content.replace(/\r\n?/g, '\n'));
+  for (const rule of loopExceptionRules[name]) {
+    assert.equal(lines.filter(({ text }) => text.trim() === rule).length, 1,
+      `${name} must preserve each exception and recovery rule exactly once`);
+  }
+}
 
 export const expectedRequiredResponsibilityLines = Object.freeze({
   brainstorm: Object.freeze([
@@ -53,19 +105,19 @@ export const expectedRequiredResponsibilityLines = Object.freeze({
     '- Every recommended component must map to a confirmed requirement, in-scope evidence, or material current risk. Reject platform-building, generalized frameworks, and future-proofing justified only by hypothetical scale or unspecified reuse.',
     '- Keep optional enhancements and future possibilities outside the recommendation. Mention them only as `Not now` with a concrete signal that would justify reconsideration.',
   ]),
-  'acceptance-verify': Object.freeze([
+  'browser-qa': Object.freeze([
     '- No source edits, staging, commits, worktree creation, or fix loop',
     '- Scenario matrix with stable acceptance ID, user flow, one of `PASSED`, `FAILED`, or `BLOCKED`, and concise evidence',
-    '- Treat a user-designated nonproduction environment and explicitly requested scenarios as authority for ordinary reversible test interactions. Use disposable data and the least privileged suitable account.',
-    '- Request additional authority before production interaction, real purchases or charges, outbound messages, destructive or bulk actions, permission changes, irreversible state transitions, or access to sensitive data.',
-    '3. Use an available real browser automation surface for UI criteria. Use project commands or an existing test harness to launch or prepare the application when helpful, but never substitute API or unit-test evidence for an unobserved UI assertion.',
-    '7. Re-run an unexpected failure once from a clean state when safe. Keep the scenario `FAILED` if the defect occurred even when the retry passes, and report the observed reproduction rate as intermittent.',
+    "- On user-designated nonproduction targets, requested scenarios permit reversible testing with disposable data and least privilege.",
+    "- Require explicit authority for production, charges, outbound messages, destructive or bulk actions, permission changes, irreversible transitions and sensitive data.",
+    "3. Use a real browser for UI assertions. Harnesses may prepare the app, not replace observation.",
+    '7. When safe, replay the first failure of each distinct defect once from clean state with the same input and steps. Keep `FAILED` even if the retry passes; report intermittent results with observed counts.',
     '- Mark `PASSED` only when every required observable assertion was exercised at the correct boundary and no collected evidence contradicts it.',
     '- Mark `FAILED` when any required assertion is false, an observed intermittent defect violates the criterion, or a material console or network failure breaks the journey.',
     '- Mark `BLOCKED` when setup, access, fixtures, environment health, tooling, or missing criteria prevent a meaningful verdict. Never convert an unexecuted or partially observed scenario into `PASSED`.',
     '- Set the overall verdict to `FAILED` when any scenario failed; otherwise `BLOCKED` when any scenario is blocked; otherwise `PASSED`.',
     '- Do not claim UI acceptance from API success, source inspection, automated test output, or reviewer opinion alone.',
-    '- If the request also authorizes fixes, finish or safely stop the acceptance pass, hand off evidence, and let the original orchestrator select the appropriate implementation workflow. Do not start a nested delivery, bugfix, review, or fix loop.',
+    "- Even when fixes are authorized, finish or safely stop QA and return evidence to the original orchestrator. Never start nested delivery, bugfix, review or fix loops.",
   ]),
   'release-readiness': Object.freeze([
     '- For a selected work item, read its acceptance criteria, current plan state, findings, and verification evidence when available before judging readiness; reading this state neither authorizes release nor by itself requires artifact mutation.',
@@ -88,110 +140,79 @@ export const expectedRequiredResponsibilityLines = Object.freeze({
     '- Never invent commands, paths, UI labels, permissions, prerequisites, screenshots, or successful outcomes.',
     '- Do not ask the user to enumerate discoverable features, routes, controls, or viewports; inspect the repository and runnable surface first.',
     '3. For a UI guide or multi-feature surface, read `references/ui-guides.md`; autonomously discover the runnable surface, routes, roles, visible actions, and layout evidence before asking, then map material outcomes to guides, captures, and verification.',
-    '5. Use `acceptance-verify` when a runnable user journey or rendered UI is material; keep unexecuted or partially observed behavior explicitly unverified or blocked.',
+    '5. Use `browser-qa` when a runnable user journey or rendered UI is material; keep unexecuted or partially observed behavior explicitly unverified or blocked.',
     '7. When producing a file, read `references/output-formats.md`; preserve established documentation, select contextual defaults, and activate an available format-specific skill or host capability for each derivative.',
     '8. Capture actual rendered UI at material decision points or state changes using the repository\'s supported layout ranges; embed only useful, sanitized images with accessible text.',
     '- A request to create or update a local guide authorizes only the in-scope documentation change, not product-code changes, external publishing, or product decisions.',
     '- For UI guides, capture actual rendered states at material checkpoints rather than every click; when many controls share one surface, prefer one contextual capture plus a concise action table.',
     '- A PDF or other paginated deliverable is incomplete until every rendered page passes visual inspection after the latest meaningful change.',
   ]),
+  debug: Object.freeze([standaloneRouting]),
   implement: Object.freeze([
-    '- Before production edits, map each applicable acceptance criterion or changed observable behavior to its strongest practical proof. Use a compact Behavior-to-Proof table only for multiple criteria or material risk.',
-    '- When changed behavior is deterministic through a viable automated harness, prefer red-green-refactor: add the smallest behavioral test, run it and confirm the intended failure, implement the minimum change to pass, then refactor while the focused tests remain green.',
-    '- Treat an explicit user request for TDD or test-first development as a requirement. If a meaningful red phase is impossible, stop and explain the evidence gap instead of silently switching workflows.',
-    '- Add or update tests only when they provide meaningful proof of changed behavior or regression risk. For a reversible low-impact change, do not add a test that merely mirrors the implementation.',
-    '- Run the focused checks required by the change. Broaden or repeat verification only when a failure, subsequent edit, repository requirement, or unresolved material risk justifies it.',
-    '- Claim completion only when requested scope and required proof are satisfied. Describe unfinished work or a concrete blocker and the next action naturally; preserve exact statuses required by a caller.',
+    "- Use contrasting fixtures: bypassing each material business rule must change an asserted result.",
+    standaloneRouting,
+    "- When blocked, try another safe in-scope method. Ask before substituting a different result.",
+    "- Exercise changed user journeys safely through the final result. For cross-view selections, pick a non-default item, switch views before submitting, then verify its identity and requested details. Report unobserved steps.",
+    "- For visible UI edits, load `ui-design` once unless already active. Share one implementation and verification pass. If absent, inspect the rendered screen and details, correct imbalance and re-render. Report gaps. Use `browser-qa` for material journey QA.",
+    "- Before edits, map changed behaviors and criteria to practical proof. Use a Behavior-to-Proof table only for multiple criteria or material risk.",
+    "- Prefer red-green-refactor for deterministic behavior: run a small test, confirm the intended failure, implement minimally, refactor while green.",
+    "- Explicit TDD requires test-first sequencing. If meaningful red is impossible, stop and explain.",
+    "- Test behavior, not implementation details.",
+    "- Run focused checks; broaden or repeat only for failures, subsequent edits, repository requirements or unresolved risk.",
+    "- Claim completion only after scope and proof pass. Report gaps and next action; preserve required statuses.",
   ]),
   test: Object.freeze([
+    "- Isolate each material condition with positive and negative cases. Give competing records distinct observable values so the wrong record cannot pass by coincidence. Check that omitting the condition changes the expected result.",
     '- Map each applicable acceptance criterion or changed observable behavior to the test boundary that proves it; keep a trivial single outcome artifact-light.',
-    '- When changed behavior is deterministic through a viable automated harness, prefer red-green-refactor: add the smallest behavioral test, run it and confirm the intended failure, implement the minimum change to pass, then refactor while the focused tests remain green.',
+    "- Prefer red-green-refactor for deterministic behavior: run a small test, confirm the intended failure, implement minimally, refactor while green.",
     '- Treat an explicit request for TDD or test-first development as a sequencing requirement. If the behavior already passes, refine the proof or report that no meaningful red phase exists; never break production code to manufacture failure.',
     '- Stop when the smallest reliable set proves the requested behavior and required checks pass. Broaden or repeat only when a failure, subsequent edit, or uncovered material risk justifies it.',
   ]),
   plan: Object.freeze([
-    '- Summarize the affected user or operator, desired observable behavior, must-have and must-not behavior, constraints, and success signals; separate confirmed intent, observed current behavior, inferences, and unknowns.',
-    '- Ask only when an unresolved choice changes user-visible behavior, acceptance criteria, scope, compatibility, or irreversible risk. Ask one to three highest-leverage questions per round; never ask for facts safely discoverable from the repository.',
-    '- Do not call a spec decision-ready or finalize its Acceptance Contract while such a blocking choice remains. Use `brainstorm` when the product or technical direction is still genuinely open.',
-    '- State reversible low-impact assumptions and proceed when they cannot materially change the contract.',
-    '- Default to the smallest sufficient change that satisfies confirmed outcomes and constraints; prefer existing paths, patterns, and components before adding new ones.',
-    '- Every proposed component and plan item must map to a current requirement, acceptance criterion, repository fact, or material risk. Remove work justified only by generic flexibility, hypothetical scale, or unspecified future reuse.',
-    '- For a small reversible change, prefer one to three outcome-based steps and a direct proof path; exceed that only when repository evidence or material risk requires separate work.',
-    '- Use stable `AC-<number>` identifiers for durable, multi-outcome, delegated, material-risk, or controller-managed work. For a small transient change, a direct expected outcome and proof are sufficient; preserve existing acceptance IDs.',
-    '- For each acceptance criterion, state the observable outcome, verification boundary, and expected evidence; include at least one verification method.',
-    '- For multi-criterion or material-risk work, present a compact Behavior-to-Proof map linking each acceptance ID to its planned proof; omit the table for a trivial single outcome.',
-    '- Link each execution-plan outcome to the affected acceptance IDs when applicable; do not invent acceptance criteria for purely enabling internal tasks.',
-    '- Before finalizing multi-step work, assess whether acceptance outcomes, affected components, cross-cutting risks, and unresolved decisions fit one independently verifiable change. If not, propose the smallest coherent slices and ask once for direction before creating artifacts for them.',
-    '- Add negative, compatibility, rollout, or rollback criteria only when material to the risk.',
-    '- Keep optional enhancements and future possibilities out of the current plan. Mention a deferred item only when useful, label it `Not now`, and state the concrete evidence or threshold that would justify revisiting it.',
-    '- Do not add a new abstraction, dependency, service, data store, migration, feature flag, observability stack, or rollout mechanism unless the current acceptance contract, repository evidence, or material risk requires it.',
-    '- When an approved plan item will be delegated, make its packet self-contained enough to execute without hidden conversation context: include its outcome, accepted decisions, bounded scope, relevant acceptance IDs, required proof, and escalation conditions.',
+    "- Separate observed behavior from intent. Identify user, outcome, musts, exclusions, constraints and success signal.",
+    "- Ask one to three plain-language questions only about unresolved choices changing scope, behavior, compatibility, acceptance or irreversible risk. Discover repository facts yourself.",
+    "- Keep the contract provisional until resolved; use `brainstorm` for genuinely open directions.",
+    "- State low-impact reversible assumptions and proceed.",
+    "- Prefer the smallest sufficient change using established paths.",
+    "- Tie every component and step to a current need, criterion, repository fact or material risk; cut speculative reuse.",
+    "- Small reversible change: one to three outcome steps with direct proof unless risk requires more.",
+    "- Preserve existing IDs. Use stable `AC-<number>` for durable, delegated, multi-outcome, risky or controlled work; otherwise outcome and proof suffice.",
+    "- Give each criterion an observable result, verification boundary, method and expected evidence.",
+    "- For multiple criteria or material risk, show a compact Behavior-to-Proof map by ID.",
+    "- Link steps to applicable IDs; enabling work needs no artificial criterion.",
+    "- If outcomes or risks cannot be verified together, propose coherent slices and ask once before creating artifacts.",
+    "- Include negative, compatibility, rollout or rollback checks only for material risks.",
+    "- Defer optional work. Mention `Not now` only with a concrete reconsideration trigger.",
+    "- Require current evidence before adding infrastructure, abstractions or dependencies.",
+    "- For approved delegation, include outcome, decisions, boundaries, relevant IDs, proof and escalation triggers without relying on chat history.",
   ]),
   'fix-findings': Object.freeze([
-    '- When called by an orchestrating loop, handle one supplied finding batch and return dispositions and verification. Never invoke or request `review`, `delivery-loop`, `bugfix-loop`, or another fix loop; only the parent decides the next phase.',
+    '- When called by an orchestrating loop, handle one supplied finding batch and return dispositions and verification. Never invoke or request `review`, `end-to-end-feature-delivery`, `end-to-end-bug-resolution`, or another fix loop; only the parent decides the next phase.',
     '- When standalone, recommend re-review when warranted but do not start another workflow without explicit authorization.',
   ]),
   review: Object.freeze([
+    "3. Challenge accepted and rejected inputs, representation limits and state transitions even with green tests. Batch public probes and any coverage probe in one call where practical; print counts and counterexamples. Reuse a trusted suite pass only for identical inputs, environment, snapshot and coverage. Cite reuse; rerun required or uncertain checks. Never reuse a managed verdict.",
+    "- For material changed guards, would removing one leave tests green? A distinguishing fixture and assertion suffice. If unclear, probe the riskiest gap in memory or isolated scratch when safe. Never edit reviewed files. Separate supported coverage gaps from defects; no blanket mutations.",
     '- When called by an orchestrating loop, perform one bounded review pass and return. Never invoke or request another review, fix, delivery, bugfix, or delegated workflow; only the parent decides the next phase.',
   ]),
-  'delivery-loop': Object.freeze([
-    "- After final QA, invoke `journey-review` once only for changed multi-step UI or consequential branches. Reuse current captures; link the local board or report gaps. Skip cosmetic, single-state and non-UI work.",
-    '- Before implementation, read `references/evidence-contract.md` and start or resume one local run through the bundled controller. An active schema-v1 run still requires explicit approval for a linked v2 successor; never purge legacy evidence or ask the user to operate the controller.',
-    '- Treat the controller-issued run ID, evidence events, review leases, snapshots, and immutable budgets as authoritative across continuation, compaction, replanning, providers, and child returns. Never edit controller state directly or replace a rejected transition with prose.',
-    '- Record implementation, verification, review, finding triage, fixes, blocks, and completion through Evidence Contract v2. Keep prompts, conversations, source, diffs, terminal logs, environment values, and secrets out of evidence.',
-    '- Use the controller\'s capability plan and local insights only as evidence-linked advice for specialist selection. They never expand authority, scope, cost, or budgets or silently modify policy.',
-    '- If strict control cannot execute or persist, stop this named loop. Offer ordinary implementation only with separate authority and never claim bounded or independently reviewed completion.',
-    '- Refer to companions by frontmatter name, invoke them through the host\'s native mechanism, and never assume a literal invocation prefix.',
-    '- Core companions are `implement`, `review`, and `fix-findings`. Use `plan` when durable multi-step planning is warranted, `acceptance-verify` when a runnable user journey is material, and security, architecture, or migration specialists only when the changed risk requires them.',
-    '- Before delegation, read `references/delegation-selection.md`.',
-    '- Use the active host\'s native subagents without a mode-selection question. Offer External or Hybrid only when the user requests them, names a provider, or asks for options.',
-    '- Probe or invoke external providers only after External, Hybrid, a named provider, or an options request. Then read `references/agent-delegation.md`, obtain explicit per-run consent before sharing source, and never invoke the current host externally.',
-    '- Match agents to required roles and enforceable capabilities rather than provider names. Use one writer per file boundary, isolate delegated writers, and keep integration, verification, Git operations, and official commits with the orchestrator.',
-    '- Reuse a host-managed worktree without nesting or renaming it. Otherwise use a dedicated task worktree and read `references/branch-naming.md` before creating its branch. Never move a detached task or check out its branch elsewhere.',
-    '- An explicit request to execute `delivery-loop`, by name or equivalent full-workflow intent, authorizes task worktrees, up to two loop-owned local commits, and native subagents without another confirmation. Discovery, discussion, planning-only requests, and ordinary implementation do not.',
-    '- User, repository, and host restrictions override these defaults. If isolation or commits are prohibited, report the conflict and stop this loop; do not bypass controls or silently degrade it.',
-    '- Before editing, require a fresh isolated read-only reviewer for the selected mode; otherwise stop without claiming independent review or switching providers.',
-    '- Before isolation, check that scope fits one independently verifiable change. Otherwise activate `plan`, propose coherent slices, and ask which to deliver before creating artifacts, worktrees, or controller state.',
-    '2. For multi-step work activate `plan` before implementation; keep small well-defined features artifact-light and follow workspace consent for durable state.',
-    '3. Keep the original agent as orchestrator and activate `implement` for the smallest complete TDD-preferred feature with acceptance-linked proof.',
-    '1. Before every round, obtain a controller review lease for the exact HEAD and capability-matched reviewer batch. Use a fresh project-scoped read-only reviewer agent or subagent, activate `review`, and forbid delegation or mutation. If unavailable, stop; a non-independent fallback cannot report `CLEAN`.',
-    '2. The controller exclusively owns the review-batch counter; the original orchestrator owns transitions. Every child performs one leased bounded pass, returns Evidence Contract output, and never invokes or requests another review or loop.',
-    '6. Ingest the review, preserve claimed severity, and record one structured disposition for every finding before editing. Low findings are `non-blocking`; unrelated valid defects are `out-of-scope`; insufficient claims are `unvalidated` and never enter a fix cycle.',
-    '7. Keep the original agent as fixer and activate `fix-findings` once for actionable findings. Validate the changed scope and dispositions; never let a reviewer modify the feature.',
-    '8. Create the loop-owned review-fix commit on the first fix cycle and amend only that unpushed commit on later cycles. Ingest the new committed HEAD and verification evidence, then acquire a fresh lease.',
-    '- Run rounds sequentially: review, validate and fix findings, verify, then start a fresh review. Never launch all five rounds at once.',
-    '- The controller enforces five batches, four fix cycles, and one no-verdict retry for the entire delivery run. Its persisted counters are monotonic and non-renewable; `continue`, extra commit authority, provider changes, or more-round requests never reset or extend them.',
-    '- Never review the same HEAD twice. The sole no-verdict retry reuses its numbered batch and a fresh lease.',
-    '- If fifth-batch triage confirms an actionable defect, accept the controller\'s `BUDGET_EXHAUSTED` transition, do not mutate, and report its recovery record. A narrower linked run needs explicit approval and never makes this run `CLEAN`.',
-    '5. Complete the controller run only after final evidence passes. Preserve worktrees unless removal is authorized. Lead the report with outcome, commits, acceptance-to-proof mapping, budgets, findings, checks, delegation, insights, and risks. Always print the controller\'s `CLEAN` or `CLEAN_WITH_RESIDUALS` completion kind and list every residual finding with severity, disposition, reason code, and location.',
+  'end-to-end-feature-delivery': Object.freeze([
+    ...controlledLoopRules,
+    "- Explicit full delivery authorizes task worktrees, up to two local commits and Native without reconfirmation. Announce base, contextual branch and unused path. Stop on conflicting restrictions.",
+    "- If oversized, select one slice via `plan` before artifacts, isolation or controller state.",
+    "- Orchestrator owns integration, verification and Git; one writer per file boundary.",
+    "- After authorized isolation, before implementation, read `references/evidence-contract.md`; start or resume one mandatory v2 controller run. Record phases, blockers, verified commits and completion without prompts, source, logs or secrets.",
+    "- Multi-step: `plan` first. Orchestrator uses `implement` (prefer TDD); verify acceptance and delegated work.",
+    "- For material runnable journeys use read-only `browser-qa`; capture consequential branches, fix validated failures and recheck. Commit scoped changes; amend that unpushed commit only before review.",
+    "- After QA invoke `journey-board` once only for changed multi-step or consequential branching UI. Reuse captures; link board or gaps.",
   ]),
-  'bugfix-loop': Object.freeze([
-    '- After approval, read `references/evidence-contract.md` and use the bundled controller before diagnosis or implementation. Start or resume one local run. If active schema-v1 blocks startup, show its ID and obtain approval for a linked v2 successor. Never ask the user to operate the controller or silently purge legacy evidence.',
-    '- Treat the controller-issued run ID, evidence events, review leases, snapshots, and immutable budgets as authoritative across continuation, compaction, replanning, providers, and child returns. Never edit controller state directly or replace a rejected transition with prose.',
-    '- Record diagnosis, implementation, verification, review, finding triage, fixes, blocks, and completion through Evidence Contract v2. Keep prompts, conversations, source, diffs, terminal logs, environment values, and secrets out of evidence.',
-    '- Use the controller\'s capability plan and local insights only as evidence-linked advice for specialist selection. They never expand authority, scope, cost, or budgets or silently modify policy.',
-    '- If strict control cannot execute or persist, stop this named loop. Offer ordinary bug fixing only with separate authority and never claim bounded or independently reviewed completion.',
-    '- Refer to companions by frontmatter name, invoke them through the host mechanism, and never assume a literal invocation prefix.',
-    '- Core companions are `debug`, `test`, `implement`, `review`, and `fix-findings`. Use `acceptance-verify` when the symptom is a runnable user journey and security, architecture, or migration specialists only when the changed risk requires them.',
-    '- Before delegation, read `references/delegation-selection.md`.',
-    '- Match agents to required roles and enforceable capabilities rather than provider names; Native remains the default and external execution retains its consent boundary.',
-    '- Reuse a host-managed worktree without nesting or renaming it. Otherwise use a dedicated task worktree with an unambiguous base, read `references/branch-naming.md` before proposing its branch, and never move a detached task or check out its branch elsewhere.',
-    '- Otherwise propose the exact base, branch, and worktree and request one approval for creation and two local commits unless already authorized. The bugfix commit may be amended before review; one unpushed review-fix commit may be amended later.',
-    '- Invocation alone grants neither worktree nor commit authority. In a reused worktree request only missing authority for up to two named local commits and repeat excluded actions.',
-    '- Before editing require a fresh isolated read-only reviewer. Otherwise offer ordinary bug fixing with disclosed self-review or stop; that path cannot report `CLEAN`.',
-    '3. Activate `debug` to trace the runtime and data path, falsify alternatives, and support a root cause before changing production code.',
-    '5. Activate `test` for the smallest stable regression proof; before fixing, confirm it fails through the supported causal path rather than setup error.',
-    '1. Activate `implement` to correct the supported root cause with the smallest compatible change.',
-    '1. Before every round, obtain a controller review lease for the exact HEAD and capability-matched reviewer batch. Use a fresh project-scoped read-only reviewer agent or subagent, activate `review`, and forbid delegation or mutation. If unavailable, stop; a non-independent fallback cannot report `CLEAN`.',
-    '2. The controller exclusively owns the review-batch counter; the original orchestrator owns transitions. Every child performs one leased bounded pass, returns Evidence Contract output, and never invokes or requests another review or loop.',
-    '6. Ingest the review, preserve claimed severity, and record one structured disposition for every finding before editing. Low findings are `non-blocking`; unrelated valid defects are `out-of-scope`; insufficient claims are `unvalidated` and never enter a fix cycle.',
-    '7. Keep the original agent as fixer and activate `fix-findings` once for actionable findings. Validate the changed scope and dispositions; never let a reviewer modify the bugfix.',
-    '8. Create the loop-owned review-fix commit on the first fix cycle and amend only that unpushed commit on later cycles. Strengthen regression proof, ingest the new committed HEAD and verification evidence, then acquire a fresh lease.',
-    '- Run rounds sequentially. Never start future review rounds in advance; after a round finds actionable defects, validate, fix, and verify them before starting the next round.',
-    '- The controller enforces five batches, four fix cycles, and one no-verdict retry for the entire bugfix run. Its persisted counters are monotonic and non-renewable; `continue`, extra commit authority, provider changes, or more-round requests never reset or extend them.',
-    '- Never review the same HEAD twice. The sole no-verdict retry reuses its numbered batch and a fresh lease.',
-    '- If fifth-batch triage confirms an actionable defect, accept the controller\'s `BUDGET_EXHAUSTED` transition, do not mutate, and report its recovery record. A narrower linked run needs explicit approval and never makes this run `CLEAN`.',
-    '5. Complete the controller run only after final evidence passes. Preserve worktrees unless removal is authorized and report commits, causal evidence, budgets, findings, checks, relevant local insights, and residual risks. Always print the controller\'s `CLEAN` or `CLEAN_WITH_RESIDUALS` completion kind and list every residual finding with severity, disposition, reason code, and location.',
+  'end-to-end-bug-resolution': Object.freeze([
+    ...controlledLoopRules,
+    "- Invocation grants no worktree or commit authority. Propose base, branch and path; request one approval for creation and two local commits unless authorized. In existing isolation ask only for missing permissions. Stop if declined.",
+    "- Original agent owns diagnosis, fixes and Git. Delegate only read-only reviews or specialist checks.",
+    "- After authorized isolation, before diagnosis, read `references/evidence-contract.md`; start or resume one mandatory v2 controller run. Record phases, blockers, verified commits and completion without prompts, source, logs or secrets.",
+    "- Use read-only `browser-qa` for runnable journeys. Activate `debug`; reproduce, challenge alternatives and ingest causal proof. Activate `test`; require regression failure through that cause, not setup error. Stop without safe pre-fix proof.",
+    "- Activate `implement` for the smallest repair. Verify regression, reproduction and adjacent checks. Commit scoped changes; amend that unpushed commit only before review.",
+    "- Disclose regression limits.",
   ]),
 });
 
@@ -204,7 +225,7 @@ export const allowedArtifactLines = Object.freeze(Object.fromEntries(
   ]),
 ));
 
-const workspaceBody = workspaceSection.slice(workspaceSection.indexOf('\n\n') + 2);
+export const workspaceBody = workspaceSection.slice(workspaceSection.indexOf('\n\n') + 2);
 const legacySingletonReference = /\bdecision-log\.md\b|\bdocs\/agent\/(?:spec|plan|decisions|decision-log|findings|handoff)\.md\b/i;
 const workflowArtifactReference = /\b(?:spec|plan|decisions|findings|handoff)\.md\b/i;
 

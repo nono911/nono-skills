@@ -26,7 +26,7 @@ import {
   summarizeCodexEvents,
 } from '../../src/codex-host-adapter.js';
 
-import { captureFixtureEvidence } from '../../src/host-fixture-evidence.js';
+import { assertFixtureSupport, captureFixtureEvidence } from '../../src/host-fixture-evidence.js';
 import { createCodexFixtureRunner } from '../../src/codex-fixture-sandbox.js';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
@@ -247,6 +247,7 @@ async function runPreflight(options) {
 }
 
 async function runRequest(options, request) {
+  assertFixtureSupport([{ id: request.case_id, expect: { observations: request.requested_observations } }]);
   const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), `nono-codex-${request.case_id}-${request.variant}-`));
   try {
     const workspace = path.join(temporaryRoot, 'workspace');

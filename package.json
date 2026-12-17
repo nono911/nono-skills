@@ -1,6 +1,6 @@
 {
   "name": "nono-skills",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Reusable engineering skills and bounded review-fix loops for Codex and other Agent Skills hosts.",
   "author": "thitikorn.j",
   "type": "module",
@@ -12,9 +12,10 @@
   },
   "scripts": {
     "test": "node --test",
+    "benchmark:browser": "node benchmarks/booking/start.mjs",
     "test:coverage": "node --experimental-test-coverage --test",
     "eval:skills": "node scripts/eval-skills.mjs",
-    "eval:host": "node scripts/eval-host.mjs validate && node scripts/eval-host.mjs validate evals/loop-retro-routing.json && node scripts/eval-host.mjs validate evals/delivery-journey-routing.json",
+    "eval:host": "node scripts/eval-host.mjs validate && node scripts/eval-host.mjs validate evals/loop-retrospective-routing.json && node scripts/eval-host.mjs validate evals/delivery-journey-routing.json && node scripts/eval-host.mjs validate evals/implicit-routing.json",
     "sync:portable": "node scripts/sync-portable-resources.mjs",
     "validate": "node scripts/validate.mjs",
     "prepublishOnly": "npm test && npm run validate && npm run eval:skills && npm run eval:host"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Journey Board"
+  short_description: "Build a clickable board from screenshots"
+  default_prompt: "Use $journey-board to show the implemented flow from real captures and label verification gaps."

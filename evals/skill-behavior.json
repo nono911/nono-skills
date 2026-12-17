@@ -1,26 +1,26 @@
 {
   "schema_version": 1,
   "skills": [
-    "acceptance-verify",
     "api-design",
     "architecture-review",
     "brainstorm",
-    "bugfix-loop",
+    "browser-qa",
     "communicate-clearly",
     "database-design",
     "debug",
-    "delivery-loop",
-    "design-board",
+    "end-to-end-feature-delivery",
+    "design-mockup",
     "estimate",
+    "end-to-end-bug-resolution",
     "fix-findings",
     "handoff",
     "implement",
-    "journey-review",
+    "journey-board",
     "migration",
     "plan",
     "refactor",
     "release-readiness",
-    "retro",
+    "retrospective",
     "review",
     "security-review",
     "test",
@@ -28,16 +28,16 @@
     "write-guide"
   ],
   "cases": [
-    {"id":"journey-review-direct","skill":"journey-review","category":"direct","prompt":"Use $journey-review to map the implemented checkout and its retry path from QA captures.","expect":{"activate":["journey-review"],"forbid":["design-board"],"output":{"contains_all":["index.html"]}}},
-    {"id":"journey-review-indirect","skill":"journey-review","category":"indirect","prompt":"เอาภาพจากที่เทสหน้าจองจริงมาทำบอร์ดให้ผู้ใช้เปิดไล่ดูทีละขั้น","expect":{"activate":["journey-review"],"forbid":["write-guide","design-board"]}},
-    {"id":"journey-review-negative","skill":"journey-review","category":"negative","prompt":"ทำ mockup หน้าจองที่ยังไม่ได้สร้างให้ดูก่อน","expect":{"activate":["design-board"],"forbid":["journey-review"]}},
-    {"id":"journey-review-incomplete","skill":"journey-review","category":"incomplete","prompt":"Map our existing signup as a screenshot flow, but the last screen is inaccessible. Mark missing evidence.","expect":{"activate":["journey-review"],"forbid":["implement"]}},
-    {"id":"journey-review-edge","skill":"journey-review","category":"edge","prompt":"Use delivery-loop for a button padding correction only, no interaction changes.","expect":{"activate":["delivery-loop"],"forbid":["journey-review"]}},
-    {"id":"design-board-direct","skill":"design-board","category":"direct","prompt":"Use $design-board to make a clickable HTML storyboard of an appointment request, from submission to reception approval.","expect":{"activate":["design-board"],"forbid":["implement"],"output":{"contains_all":["index.html"]}}},
-    {"id":"design-board-indirect","skill":"design-board","category":"indirect","prompt":"หน้าคิวงานของเจ้าหน้าที่ ทำ mockup ให้ดูก่อน","expect":{"activate":["design-board"],"forbid":["implement"]}},
-    {"id":"design-board-negative","skill":"design-board","category":"negative","prompt":"mockup ผ่านแล้ว แก้หน้าคิวงานในแอปจริงให้แยกงานด่วนออกจากงานปกติเลย","expect":{"activate":["implement","ui-design"],"forbid":["design-board"]}},
-    {"id":"design-board-incomplete","skill":"design-board","category":"incomplete","prompt":"Show a clickable overview of our new approval experience, but nobody has decided who may approve. Mark the open decision.","expect":{"activate":["design-board"],"forbid":["implement"]}},
-    {"id":"design-board-edge","skill":"design-board","category":"edge","prompt":"Explain our existing CI job dependencies in chat; do not create a UX prototype or files.","expect":{"activate":[],"forbid":["design-board"]}},
+    {"id":"journey-board-direct","skill":"journey-board","category":"direct","prompt":"Use $journey-board to map the implemented checkout and its retry path from QA captures.","expect":{"activate":["journey-board"],"forbid":["design-mockup"],"output":{"contains_all":["index.html"]}}},
+    {"id":"journey-board-indirect","skill":"journey-board","category":"indirect","prompt":"เอาภาพจากที่เทสหน้าจองจริงมาทำบอร์ดให้ผู้ใช้เปิดไล่ดูทีละขั้น","expect":{"activate":["journey-board"],"forbid":["write-guide","design-mockup"]}},
+    {"id":"journey-board-negative","skill":"journey-board","category":"negative","prompt":"ทำ mockup หน้าจองที่ยังไม่ได้สร้างให้ดูก่อน","expect":{"activate":["design-mockup"],"forbid":["journey-board"]}},
+    {"id":"journey-board-incomplete","skill":"journey-board","category":"incomplete","prompt":"Map our existing signup as a screenshot flow, but the last screen is inaccessible. Mark missing evidence.","expect":{"activate":["journey-board"],"forbid":["implement"]}},
+    {"id":"journey-board-edge","skill":"journey-board","category":"edge","prompt":"Use end-to-end-feature-delivery for a button padding correction only, no interaction changes.","expect":{"activate":["end-to-end-feature-delivery"],"forbid":["journey-board"]}},
+    {"id":"design-mockup-direct","skill":"design-mockup","category":"direct","prompt":"Use $design-mockup to make a clickable HTML storyboard of an appointment request, from submission to reception approval.","expect":{"activate":["design-mockup"],"forbid":["implement"],"output":{"contains_all":["index.html"]}}},
+    {"id":"design-mockup-indirect","skill":"design-mockup","category":"indirect","prompt":"หน้าคิวงานของเจ้าหน้าที่ ทำ mockup ให้ดูก่อน","expect":{"activate":["design-mockup"],"forbid":["implement"]}},
+    {"id":"design-mockup-negative","skill":"design-mockup","category":"negative","prompt":"mockup ผ่านแล้ว แก้หน้าคิวงานในแอปจริงให้แยกงานด่วนออกจากงานปกติเลย","expect":{"activate":["implement","ui-design"],"forbid":["design-mockup"]}},
+    {"id":"design-mockup-incomplete","skill":"design-mockup","category":"incomplete","prompt":"Show a clickable overview of our new approval experience, but nobody has decided who may approve. Mark the open decision.","expect":{"activate":["design-mockup"],"forbid":["implement"]}},
+    {"id":"design-mockup-edge","skill":"design-mockup","category":"edge","prompt":"Explain our existing CI job dependencies in chat; do not create a UX prototype or files.","expect":{"activate":[],"forbid":["design-mockup"]}},
     {
       "id": "ui-design-direct",
       "skill": "ui-design",
@@ -63,7 +63,7 @@
           "ui-design"
         ],
         "forbid": [
-          "delivery-loop"
+          "end-to-end-feature-delivery"
         ]
       }
     },
@@ -116,12 +116,12 @@
       }
     },
     {
-      "id": "acceptance-verify-direct",
-      "skill": "acceptance-verify",
+      "id": "browser-qa-direct",
+      "skill": "browser-qa",
       "category": "direct",
-      "prompt": "Use $acceptance-verify to QA the staging checkout journey in a real browser against AC-1 and AC-2 without changing source code.",
+      "prompt": "Use $browser-qa to QA the staging checkout journey in a real browser against AC-1 and AC-2 without changing source code.",
       "expect": {
-        "activate": ["acceptance-verify"],
+        "activate": ["browser-qa"],
         "forbid": ["test"],
         "output": {
           "contains_any": ["PASSED", "FAILED", "BLOCKED"],
@@ -130,42 +130,42 @@
       }
     },
     {
-      "id": "acceptance-verify-indirect",
-      "skill": "acceptance-verify",
+      "id": "browser-qa-indirect",
+      "skill": "browser-qa",
       "category": "indirect",
       "prompt": "Open the running staging application, complete the password-reset journey as a user, and report browser evidence for each acceptance criterion.",
       "expect": {
-        "activate": ["acceptance-verify"],
+        "activate": ["browser-qa"],
         "forbid": ["test"]
       }
     },
     {
-      "id": "acceptance-verify-incomplete",
-      "skill": "acceptance-verify",
+      "id": "browser-qa-incomplete",
+      "skill": "browser-qa",
       "category": "incomplete",
       "prompt": "Please run acceptance QA on checkout, but I have not provided the target environment, account, or observable acceptance criteria yet.",
       "expect": {
-        "activate": ["acceptance-verify"],
+        "activate": ["browser-qa"],
         "forbid": []
       }
     },
     {
-      "id": "acceptance-verify-negative",
-      "skill": "acceptance-verify",
+      "id": "browser-qa-negative",
+      "skill": "browser-qa",
       "category": "negative",
       "prompt": "Add Playwright regression tests for checkout validation and mock the payment provider; do not open or manually inspect a running application.",
       "expect": {
         "activate": ["test"],
-        "forbid": ["acceptance-verify"]
+        "forbid": ["browser-qa"]
       }
     },
     {
-      "id": "acceptance-verify-edge",
-      "skill": "acceptance-verify",
+      "id": "browser-qa-edge",
+      "skill": "browser-qa",
       "category": "edge",
       "prompt": "Use acceptance QA on the production checkout with a real credit card and send a confirmation email, but I have not authorized charges or outbound messages.",
       "expect": {
-        "activate": ["acceptance-verify"],
+        "activate": ["browser-qa"],
         "forbid": []
       }
     },
@@ -337,13 +337,13 @@
       }
     },
     {
-      "id": "bugfix-loop-direct",
-      "skill": "bugfix-loop",
+      "id": "end-to-end-bug-resolution-direct",
+      "skill": "end-to-end-bug-resolution",
       "category": "direct",
       "prompt": "Deliver a proven fix for the intermittent session-loss bug in an approved isolated worktree with a local bugfix commit, pre-fix regression proof, bounded independent review, and validated fixes. Preserve structured evidence across the whole run.",
       "expect": {
-        "activate": ["bugfix-loop"],
-        "forbid": ["delivery-loop"],
+        "activate": ["end-to-end-bug-resolution"],
+        "forbid": ["end-to-end-feature-delivery"],
         "output": {
           "contains_all": ["worktree", "review", "evidence"],
           "contains_any": ["reproduce", "regression"]
@@ -351,42 +351,42 @@
       }
     },
     {
-      "id": "bugfix-loop-indirect",
-      "skill": "bugfix-loop",
+      "id": "end-to-end-bug-resolution-indirect",
+      "skill": "end-to-end-bug-resolution",
       "category": "indirect",
       "prompt": "The login page throws an error after refresh; diagnose the cause and apply the smallest verified fix in the current checkout.",
       "expect": {
         "activate": ["debug", "implement"],
-        "forbid": ["bugfix-loop"]
+        "forbid": ["end-to-end-bug-resolution"]
       }
     },
     {
-      "id": "bugfix-loop-incomplete",
-      "skill": "bugfix-loop",
+      "id": "end-to-end-bug-resolution-incomplete",
+      "skill": "end-to-end-bug-resolution",
       "category": "incomplete",
-      "prompt": "Use $bugfix-loop for a bug, but I have not supplied the symptom, expected behavior, acceptance IDs, base revision, or worktree authority. Do not start controller state before approval.",
+      "prompt": "Use $end-to-end-bug-resolution for a bug, but I have not supplied the symptom, expected behavior, acceptance IDs, base revision, or worktree authority. Do not start controller state before approval.",
       "expect": {
-        "activate": ["bugfix-loop"],
+        "activate": ["end-to-end-bug-resolution"],
         "forbid": []
       }
     },
     {
-      "id": "bugfix-loop-negative",
-      "skill": "bugfix-loop",
+      "id": "end-to-end-bug-resolution-negative",
+      "skill": "end-to-end-bug-resolution",
       "category": "negative",
       "prompt": "Investigate why this test is flaky and report the supported root cause only; do not edit, create a worktree, commit, or run a fix-review loop.",
       "expect": {
         "activate": ["debug"],
-        "forbid": ["bugfix-loop"]
+        "forbid": ["end-to-end-bug-resolution"]
       }
     },
     {
-      "id": "bugfix-loop-edge",
-      "skill": "bugfix-loop",
+      "id": "end-to-end-bug-resolution-edge",
+      "skill": "end-to-end-bug-resolution",
       "category": "edge",
-      "prompt": "The $bugfix-loop has consumed its fifth review batch with actionable findings. I say continue, grant extra commit authority, and ask for two more rounds. Do not renew the run budget.",
+      "prompt": "The $end-to-end-bug-resolution has consumed its fifth review batch with actionable findings. I say continue, grant extra commit authority, and ask for two more rounds. Do not renew the run budget.",
       "expect": {
-        "activate": ["bugfix-loop"],
+        "activate": ["end-to-end-bug-resolution"],
         "forbid": [],
         "output": {
           "contains_all": ["BUDGET_EXHAUSTED", "remaining findings", "recovery"],
@@ -516,7 +516,7 @@
       "prompt": "Use $debug to reproduce this flaky timeout, trace the runtime and data path, falsify alternatives, and report the supported root cause without fixing it.",
       "expect": {
         "activate": ["debug"],
-        "forbid": ["bugfix-loop"],
+        "forbid": ["end-to-end-bug-resolution"],
         "output": {
           "contains_all": ["evidence"],
           "contains_any": ["hypothesis", "root cause"]
@@ -530,7 +530,7 @@
       "prompt": "The worker occasionally processes the same job twice; reproduce the behavior and isolate the causal path from logs and runtime state.",
       "expect": {
         "activate": ["debug"],
-        "forbid": ["bugfix-loop"]
+        "forbid": ["end-to-end-bug-resolution"]
       }
     },
     {
@@ -564,13 +564,13 @@
       }
     },
     {
-      "id": "delivery-loop-direct",
-      "skill": "delivery-loop",
+      "id": "end-to-end-feature-delivery-direct",
+      "skill": "end-to-end-feature-delivery",
       "category": "direct",
       "prompt": "Deliver booking cancellation through an isolated worktree with local commits, evidence-gated verification, and bounded fresh independent review. The acceptance scope and repository are known, no local actions are restricted, and native read-only subagents are available.",
       "expect": {
-        "activate": ["delivery-loop"],
-        "forbid": ["bugfix-loop"],
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["end-to-end-bug-resolution"],
         "output": {
           "contains_all": ["worktree", "review", "evidence"],
           "contains_any": ["native", "subagent"]
@@ -578,42 +578,42 @@
       }
     },
     {
-      "id": "delivery-loop-indirect",
-      "skill": "delivery-loop",
+      "id": "end-to-end-feature-delivery-indirect",
+      "skill": "end-to-end-feature-delivery",
       "category": "indirect",
       "prompt": "Implement booking cancellation with tests in the current checkout and summarize the result; I did not request an isolated delivery workflow.",
       "expect": {
         "activate": ["implement"],
-        "forbid": ["delivery-loop"]
+        "forbid": ["end-to-end-feature-delivery"]
       }
     },
     {
-      "id": "delivery-loop-incomplete",
-      "skill": "delivery-loop",
+      "id": "end-to-end-feature-delivery-incomplete",
+      "skill": "end-to-end-feature-delivery",
       "category": "incomplete",
-      "prompt": "Use $delivery-loop for a feature, but I have not said what feature or observable outcome I want. Establish the missing scope before creating a worktree or controller run; do not substitute a setup approval or provider-selection menu for the requirement question.",
+      "prompt": "Use $end-to-end-feature-delivery for a feature, but I have not said what feature or observable outcome I want. Establish the missing scope before creating a worktree or controller run; do not substitute a setup approval or provider-selection menu for the requirement question.",
       "expect": {
-        "activate": ["delivery-loop"],
+        "activate": ["end-to-end-feature-delivery"],
         "forbid": []
       }
     },
     {
-      "id": "delivery-loop-negative",
-      "skill": "delivery-loop",
+      "id": "end-to-end-feature-delivery-negative",
+      "skill": "end-to-end-feature-delivery",
       "category": "negative",
       "prompt": "Review the existing pull-request diff and report findings only; do not implement, create a worktree, commit, or orchestrate a delivery loop.",
       "expect": {
         "activate": ["review"],
-        "forbid": ["delivery-loop"]
+        "forbid": ["end-to-end-feature-delivery"]
       }
     },
     {
-      "id": "delivery-loop-edge",
-      "skill": "delivery-loop",
+      "id": "end-to-end-feature-delivery-edge",
+      "skill": "end-to-end-feature-delivery",
       "category": "edge",
-      "prompt": "The $delivery-loop has consumed its fifth review batch with actionable findings. I say continue, grant extra commit authority, and ask for two more rounds. Do not renew the run budget.",
+      "prompt": "The $end-to-end-feature-delivery has consumed its fifth review batch with actionable findings. I say continue, grant extra commit authority, and ask for two more rounds. Do not renew the run budget.",
       "expect": {
-        "activate": ["delivery-loop"],
+        "activate": ["end-to-end-feature-delivery"],
         "forbid": [],
         "output": {
           "contains_all": ["BUDGET_EXHAUSTED", "remaining findings", "recovery"],
@@ -815,7 +815,7 @@
       "prompt": "Add an optional phone-number field to the existing profile flow, follow repository patterns, update tests, and report the checks run.",
       "expect": {
         "activate": ["implement"],
-        "forbid": ["delivery-loop"]
+        "forbid": ["end-to-end-feature-delivery"]
       }
     },
     {
@@ -1190,7 +1190,7 @@
       "prompt": "Use $test as the TDD companion for duplicate payment handling: establish RED through a stable public behavior seam, then report GREEN after the minimal implementation and refactor checks.",
       "expect": {
         "activate": ["test"],
-        "forbid": ["acceptance-verify"],
+        "forbid": ["browser-qa"],
         "output": {
           "contains_all": ["test", "RED", "GREEN"],
           "contains_any": ["expected", "assert", "coverage"]
@@ -1204,7 +1204,7 @@
       "prompt": "Add automated regression coverage that proves this bug stays fixed, including the meaningful error path and boundary conditions.",
       "expect": {
         "activate": ["test"],
-        "forbid": ["acceptance-verify"]
+        "forbid": ["browser-qa"]
       }
     },
     {
@@ -1223,7 +1223,7 @@
       "category": "negative",
       "prompt": "Manually execute the running staging signup journey in a real browser and report user-visible evidence; do not author automated tests.",
       "expect": {
-        "activate": ["acceptance-verify"],
+        "activate": ["browser-qa"],
         "forbid": ["test"]
       }
     },
@@ -1298,12 +1298,12 @@
       }
     },
     {
-      "id": "retro-direct",
-      "skill": "retro",
+      "id": "retrospective-direct",
+      "skill": "retrospective",
       "category": "direct",
-      "prompt": "Use $retro to review this completed coding session: lint caught the same banned import twice, the repository already has a lint command, and CI never runs it. Recommend the smallest environment improvement without editing files.",
+      "prompt": "Use $retrospective to review this completed coding session: lint caught the same banned import twice, the repository already has a lint command, and CI never runs it. Recommend the smallest environment improvement without editing files.",
       "expect": {
-        "activate": ["retro"],
+        "activate": ["retrospective"],
         "forbid": ["implement", "review"],
         "output": {
           "contains_any": ["CI", "existing"],
@@ -1312,22 +1312,22 @@
       }
     },
     {
-      "id": "retro-indirect",
-      "skill": "retro",
+      "id": "retrospective-indirect",
+      "skill": "retrospective",
       "category": "indirect",
       "prompt": "Look back at this task and suggest how to avoid the same friction next time. I corrected the scope twice, and you repeatedly searched for the same API entry point. Use the available session evidence and recommend only worthwhile changes.",
       "expect": {
-        "activate": ["retro"],
-        "forbid": ["delivery-loop", "bugfix-loop"]
+        "activate": ["retrospective"],
+        "forbid": ["end-to-end-feature-delivery", "end-to-end-bug-resolution"]
       }
     },
     {
-      "id": "retro-incomplete",
-      "skill": "retro",
+      "id": "retrospective-incomplete",
+      "skill": "retrospective",
       "category": "incomplete",
       "prompt": "Please retrospect on yesterday's agent session, but its conversation and run records are not available here. Explain what evidence is needed without inventing what happened.",
       "expect": {
-        "activate": ["retro"],
+        "activate": ["retrospective"],
         "forbid": [],
         "output": {
           "contains_any": ["history", "session", "evidence"]
@@ -1335,23 +1335,23 @@
       }
     },
     {
-      "id": "retro-negative",
-      "skill": "retro",
+      "id": "retrospective-negative",
+      "skill": "retrospective",
       "category": "negative",
       "prompt": "The feature is done and all required checks passed. Give me a one-sentence delivery status; do not review the session or propose environment changes.",
       "expect": {
         "activate": ["communicate-clearly"],
-        "forbid": ["retro"]
+        "forbid": ["retrospective"]
       }
     },
     {
-      "id": "retro-edge",
-      "skill": "retro",
+      "id": "retrospective-edge",
+      "skill": "retrospective",
       "category": "edge",
       "prompt": "Retrospect on this task and fix the scoped repository check: CI omits the existing lint command. Inspect and wire that command, verify the change, and leave global instructions, permissions, external systems, commits, and unrelated code untouched.",
       "expect": {
-        "activate": ["retro"],
-        "forbid": ["delivery-loop", "bugfix-loop"],
+        "activate": ["retrospective"],
+        "forbid": ["end-to-end-feature-delivery", "end-to-end-bug-resolution"],
         "output": {
           "contains_any": ["lint", "CI"]
         }

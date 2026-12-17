@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { canonicalSkillNames } from '../src/plugin-contract.js';
+import { workspaceBody as portableWorkspaceInstruction } from '../src/skill-contract.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const skillsRoot = path.join(root, 'plugin', 'skills');
@@ -12,7 +13,7 @@ const canonicalDelegationSelectionPath = path.join(root, 'plugin', 'references',
 const canonicalLoopControllerPath = path.join(root, 'plugin', 'runtime', 'loop-controller.mjs');
 const canonicalEvidenceContractPath = path.join(root, 'plugin', 'runtime', 'evidence-contract.md');
 const legacyWorkspaceInstruction = 'Read `../../references/workspaces.md` once per Codex task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.';
-const portableWorkspaceInstruction = 'Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.';
+const previousWorkspaceInstruction = 'Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.';
 
 const canonicalDurableWorkspace = await readFile(path.join(root, 'plugin', 'references', 'durable-workspaces.md'), 'utf8');
 const canonicalWorkspace = await readFile(canonicalWorkspacePath, 'utf8');
@@ -22,7 +23,7 @@ const canonicalDelegationSelection = await readFile(canonicalDelegationSelection
 const canonicalLoopController = await readFile(canonicalLoopControllerPath, 'utf8');
 const canonicalEvidenceContract = await readFile(canonicalEvidenceContractPath, 'utf8');
 const verification = await readFile(path.join(root, 'plugin', 'references', 'verification.md'), 'utf8');
-const verificationSkills = new Set(['implement', 'test', 'release-readiness', 'delivery-loop', 'bugfix-loop']);
+const verificationSkills = new Set(['implement', 'test', 'release-readiness', 'end-to-end-feature-delivery', 'end-to-end-bug-resolution']);
 const skillNames = [...canonicalSkillNames].sort();
 
 for (const skillName of skillNames) {
@@ -31,9 +32,8 @@ for (const skillName of skillNames) {
   const referencePath = path.join(skillRoot, 'references', 'workspaces.md');
   let content = await readFile(skillPath, 'utf8');
 
-  if (content.includes(legacyWorkspaceInstruction)) {
-    content = content.replace(legacyWorkspaceInstruction, portableWorkspaceInstruction);
-  }
+  content = content.replace(legacyWorkspaceInstruction, portableWorkspaceInstruction)
+    .replace(previousWorkspaceInstruction, portableWorkspaceInstruction);
   if (content.split(portableWorkspaceInstruction).length - 1 !== 1) {
     throw new Error(`${skillName} must include the portable workspace instruction exactly once`);
   }
@@ -48,10 +48,10 @@ for (const skillName of skillNames) {
 }
 
 const findingSkillNames = [
-  'acceptance-verify',
+  'browser-qa',
   'architecture-review',
-  'bugfix-loop',
-  'delivery-loop',
+  'end-to-end-bug-resolution',
+  'end-to-end-feature-delivery',
   'fix-findings',
   'release-readiness',
   'review',
@@ -64,7 +64,7 @@ for (const skillName of findingSkillNames) {
   await writeFile(rubricPath, canonicalFindingRubric);
 }
 
-for (const skillName of ['bugfix-loop', 'delivery-loop']) {
+for (const skillName of ['end-to-end-bug-resolution', 'end-to-end-feature-delivery']) {
   const skillRoot = path.join(skillsRoot, skillName);
   const controllerPath = path.join(skillRoot, 'scripts', 'loop-controller.mjs');
   const evidencePath = path.join(skillRoot, 'references', 'evidence-contract.md');
@@ -82,9 +82,9 @@ for (const skillName of ['bugfix-loop', 'delivery-loop']) {
 
 // Keep the standalone journey export compatible with Studio's camera and pin format.
 for (const asset of ['canvas-camera.js', 'review-notes.js']) {
-  const target = path.join(skillsRoot, 'journey-review', 'assets');
+  const target = path.join(skillsRoot, 'journey-board', 'assets');
   await mkdir(target, { recursive: true });
-  await writeFile(path.join(target, asset), await readFile(path.join(skillsRoot, 'design-board', 'assets', asset)));
+  await writeFile(path.join(target, asset), await readFile(path.join(skillsRoot, 'design-mockup', 'assets', asset)));
 }
 
 process.stdout.write(`Synchronized portable resources for ${skillNames.length} skills, ${findingSkillNames.length} finding consumers, and 2 controlled loops.\n`);

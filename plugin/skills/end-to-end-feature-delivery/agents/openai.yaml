@@ -1,0 +1,4 @@
+interface:
+  display_name: "End-to-End Feature Delivery"
+  short_description: "Deliver verified slices with native-first agents"
+  default_prompt: "Use $end-to-end-feature-delivery to deliver this feature with default worktree isolation, local commits, native subagents, independent review, and verified fixes."

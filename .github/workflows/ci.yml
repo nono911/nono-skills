@@ -54,8 +54,8 @@ jobs:
           node-version: 24.x
       - run: npm install --prefix "$RUNNER_TEMP/pickup-tools" --no-save --ignore-scripts playwright@1.65.2
       - run: '"$RUNNER_TEMP/pickup-tools/node_modules/.bin/playwright" install --with-deps chromium'
-      - name: Run pickup, Studio and Journey Review in Chromium (no browser skips)
+      - name: Run pickup, Studio and Journey Board in Chromium (no browser skips)
         env:
           PICKUP_REQUIRE_BROWSER: '1'
           JOURNEY_REQUIRE_BROWSER: '1'
-        run: NODE_PATH="$RUNNER_TEMP/pickup-tools/node_modules" node --test test/pickup-journey-browser.test.js test/journey-review.test.js test/design-board-pin-browser.test.js
+        run: NODE_PATH="$RUNNER_TEMP/pickup-tools/node_modules" node --test test/booking-browser.test.js test/pickup-journey-browser.test.js test/journey-board.test.js test/design-mockup-pin-browser.test.js

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser QA"
+  short_description: "Test a live app and verify visible outcomes"
+  default_prompt: "Use $browser-qa to test this user journey against its acceptance criteria and report browser evidence."

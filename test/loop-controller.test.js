@@ -257,7 +257,7 @@ test('run identity persists outside the worktree and resumes independently of ho
   });
   assert.equal(started.created, true);
   assert.deepEqual(started.capability_plan.recommended_specialists, ['security-review']);
-  assert.deepEqual(planCapabilities(['ui']).recommended_specialists, ['acceptance-verify']);
+  assert.deepEqual(planCapabilities(['ui']).recommended_specialists, ['browser-qa']);
 
   const resumed = await startRun({
     worktree: repository,
@@ -378,7 +378,7 @@ test('clean evidence path reaches completion and produces a redacted local summa
     worktree: repository,
     runId: state.run_id,
     headSha: state.current_head,
-    reviewers: ['general', 'acceptance-verify'],
+    reviewers: ['general', 'browser-qa'],
   });
   state = begun.state;
   const reviewed = await completeReview({

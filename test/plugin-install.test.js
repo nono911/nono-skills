@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import { installPlugin, updatePlugin } from '../src/plugin-install.js';
+import { uninstallPlugin } from '../src/uninstall.js';
 import { run } from '../src/cli.js';
 import { createHandlers } from '../src/commands.js';
 import { runCodex } from '../src/codex.js';
@@ -37,6 +38,55 @@ function successfulCodex(calls, home) {
     return { code: 0, stdout: 'installed\n', stderr: '' };
   };
 }
+
+test('overlapping writers cannot replace an install during verification', async t => {
+  const { root, home, packageRoot } = await fixture();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const codex = successfulCodex([], home);
+  const ctx = { home, packageRoot, packageVersion: '0.1.0', clock: () => 'two', runCodex: codex };
+  let checks = 0;
+  await installPlugin({ ...ctx, clock: () => 'one', runCodex: async args => {
+    if (args[1] === 'list' && ++checks === 2) {
+      for (const operation of [updatePlugin, installPlugin, uninstallPlugin]) {
+        await assert.rejects(operation(ctx), /installer lock/);
+      }
+    }
+    return codex(args);
+  } });
+  assert.equal(checks, 2);
+  assert.equal((await updatePlugin(ctx)).status, 'updated');
+});
+
+test('rollback leaves a replacement registration and marketplace intact', async t => {
+  const { root, home, packageRoot } = await fixture();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const calls = [];
+  const codex = successfulCodex(calls, home);
+  await assert.rejects(installPlugin({ home, packageRoot, packageVersion: '0.1.0', clock: () => 'one',
+    runCodex: async args => {
+      const res = await codex(args);
+      if (args[1] === 'list') res.stdout = res.stdout.replace('codex.one','codex.two');
+      return res;
+    },
+  }), /verification failed/);
+  assert.equal(calls.some(args => args[1] === 'remove'), false);
+  await stat(path.join(home, '.agents', 'plugins', 'marketplace.json'));
+});
+
+test('rollback preserves changed source during a registration failure', async t => {
+  const { root, home, packageRoot } = await fixture();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const codex = successfulCodex([], home);
+  const file = path.join(home, 'plugins', 'engineering', 'skills', 'plan', 'SKILL.md');
+  await assert.rejects(installPlugin({ home, packageRoot, packageVersion: '0.1.0', clock: () => 'one',
+    runCodex: async args => {
+      if (args[1] !== 'add') return codex(args);
+      await writeFile(file, 'concurrent edits');
+      return { code: 124, stderr: 'timeout' };
+    },
+  }), /timeout/);
+  assert.equal(await readFile(file, 'utf8'), 'concurrent edits');
+});
 
 test('an add timeout after the cache changes restores the previous registration', async t => {
   const { root, home, packageRoot } = await fixture();
@@ -297,10 +347,11 @@ test('failed Codex registration restores source and marketplace', async () => {
 test('failed verification removes a newly registered plugin', async () => {
   const { home, packageRoot } = await fixture();
   const calls = [];
+  const codex = successfulCodex(calls, home);
   const runCodex = async (args) => {
-    calls.push(args);
-    if (args[0] === '--version' || args[1] === 'add' || args[1] === 'remove') return { code: 0, stdout: 'ok', stderr: '' };
-    return { code: 0, stdout: '{"installed":[]}', stderr: '' };
+    const result = await codex(args);
+    if (args[1] === 'list') result.stdout = result.stdout.replace('"enabled":true', '"enabled":false');
+    return result;
   };
   await assert.rejects(installPlugin({ home, packageRoot, runCodex, clock: () => 'now', packageVersion: '0.1.0' }), /verification failed/);
   assert.deepEqual(calls.at(-2), ['plugin', 'remove', 'engineering@personal']);

@@ -1,6 +1,6 @@
 {
   "name": "engineering",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Reusable engineering skills and bounded review-fix loops for OpenAI Codex.",
   "author": {
     "name": "thitikorn.j"
@@ -39,9 +39,9 @@
       "Create a verified user guide for this product behavior.",
       "Use $engineering:handoff to prepare a continuation handoff for the next agent.",
       "Review the current change for defects.",
-      "Use $engineering:acceptance-verify to QA this user journey with browser evidence.",
-      "Use $engineering:bugfix-loop to prove and fix this bug with regression evidence.",
-      "Use $engineering:delivery-loop to deliver this feature in approved worktrees through bounded agent delegation and independent review."
+      "Use $engineering:browser-qa to QA this user journey with browser evidence.",
+      "Use $engineering:end-to-end-bug-resolution to prove and fix this bug with regression evidence.",
+      "Use $engineering:end-to-end-feature-delivery to deliver this feature in approved worktrees through bounded agent delegation and independent review."
     ]
   }
 }

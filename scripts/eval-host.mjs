@@ -95,6 +95,11 @@ function parseRunArgs(args) {
 
 async function capture(options) {
   const corpus = await loadHostEvalCorpus(options.corpus);
+  const bundled = path.join(root, 'scripts', 'adapters', 'codex.mjs');
+  if ([options.adapter, ...options.adapterArgs].some(arg => path.resolve(arg) === bundled)) {
+    const { assertFixtureSupport } = await import('../src/host-fixture-evidence.js');
+    assertFixtureSupport(corpus.cases);
+  }
   const results = [];
   let host;
   for (const evalCase of corpus.cases) {

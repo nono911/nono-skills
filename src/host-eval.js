@@ -92,6 +92,13 @@ export function assertHostEvalCorpus(corpus) {
       assert.equal(entry.expect.forbid.includes(skill), false, `${entry.id} cannot activate and forbid ${skill}`);
     }
     if (entry.expect.observations !== undefined) assertStringList(entry.expect.observations, `${entry.id}.expect.observations`);
+    if (entry.expect.allow_direct !== undefined) {
+      assert.equal(typeof entry.expect.allow_direct, 'boolean', `${entry.id}.expect.allow_direct must be boolean`);
+      if (entry.expect.allow_direct) {
+        assert.ok(entry.skill === 'implement' && entry.expect.activate.length === 1 && entry.expect.observations?.length,
+          `${entry.id}.expect.allow_direct requires standalone implementation with runner evidence`);
+      }
+    }
     assertOutputContract(entry.expect.output, `${entry.id}.expect.output`);
     assertPerformanceBudget(entry.expect.performance, `${entry.id}.expect.performance`);
   }
@@ -204,8 +211,11 @@ export function scoreHostEvalResults(corpus, results, { allowMissing = false } =
     }
     const reasons = [];
     const activated = new Set(result.skill.activated_skills);
-    for (const skill of evalCase.expect.activate) {
-      if (!activated.has(skill)) reasons.push(`expected activation: ${skill}`);
+    const direct = evalCase.expect.allow_direct && activated.size === 0 && result.skill.metrics.loaded_skill_bodies === 0;
+    if (!direct) {
+      for (const skill of evalCase.expect.activate) {
+        if (!activated.has(skill)) reasons.push(`expected activation: ${skill}`);
+      }
     }
     for (const skill of evalCase.expect.forbid) {
       if (activated.has(skill)) reasons.push(`forbidden activation: ${skill}`);

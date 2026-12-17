@@ -13,7 +13,7 @@ import {
   listAgentProviders as defaultListAgentProviders,
   setAgentProviderEnabled as defaultSetAgentProviderEnabled,
   setAgentProviderPolicy as defaultSetAgentProviderPolicy,
-} from '../plugin/skills/delivery-loop/scripts/agent-bridge.mjs';
+} from '../plugin/skills/end-to-end-feature-delivery/scripts/agent-bridge.mjs';
 import {
   listRuns as defaultListRuns,
   purgeRepositoryEvidence as defaultPurgeRepositoryEvidence,
@@ -122,7 +122,7 @@ export function createHandlers(base) {
           enabled: true,
         });
         stdout.write(`ENABLED ${provider.name}: ${provider.displayName} ${provider.version ?? ''}`.trimEnd());
-        stdout.write('\nDelivery-loop still requires explicit per-run consent before sending code.\n');
+        stdout.write('\nend-to-end-feature-delivery still requires explicit per-run consent before sending code.\n');
         return 0;
       }
 
@@ -133,7 +133,7 @@ export function createHandlers(base) {
           provider: provider.name,
           enabled: false,
         });
-        stdout.write(`DISABLED ${provider.name}: excluded from delivery-loop proposals\n`);
+        stdout.write(`DISABLED ${provider.name}: excluded from end-to-end-feature-delivery proposals\n`);
         return 0;
       }
 
@@ -150,7 +150,7 @@ export function createHandlers(base) {
           policy: options.agentPolicy,
         });
         stdout.write(`POLICY ${provider.name}: ${options.agentPolicy}\n`);
-        stdout.write('Delivery-loop still requires explicit per-run consent before sending code.\n');
+        stdout.write('end-to-end-feature-delivery still requires explicit per-run consent before sending code.\n');
         return 0;
       }
 
@@ -171,7 +171,7 @@ export function createHandlers(base) {
           stdout.write(`ENABLED ${candidate.name}: ${candidate.displayName} ${candidate.version ?? ''} (review-only)`.trimEnd());
           stdout.write('\n');
         }
-        stdout.write('Delivery-loop still requires explicit per-run consent before sending code.\n');
+        stdout.write('end-to-end-feature-delivery still requires explicit per-run consent before sending code.\n');
         return 0;
       }
 

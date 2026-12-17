@@ -1,6 +1,6 @@
 # Evidence Contract and Loop Controller
 
-Read this reference when starting an explicitly requested managed loop under its authority rules: delivery-loop includes local defaults; bugfix-loop retains its approval gate. The controller is mandatory for bounded-loop completion, not a user setup step.
+Read this reference when starting an explicitly requested managed loop under its authority rules: end-to-end-feature-delivery includes local defaults; end-to-end-bug-resolution retains its approval gate. The controller is mandatory for bounded-loop completion, not a user setup step.
 
 ## Contract
 

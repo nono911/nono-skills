@@ -1,6 +1,6 @@
 ---
 name: test
-description: Use when software behavior needs automated unit, integration, contract, end-to-end, edge-case, or regression tests, or coverage assessment; use acceptance-verify for manual runtime QA of a running user journey.
+description: Use when software behavior needs automated unit, integration, contract, end-to-end, edge-case, or regression tests, or coverage assessment; use browser-qa for manual runtime QA of a running user journey.
 ---
 
 # Test
@@ -11,7 +11,7 @@ Create the smallest reliable test set that proves important behavior and failure
 
 ## Workspace protocol
 
-Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read `references/workspaces.md` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.
 
 ## Inputs
 
@@ -30,9 +30,10 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 
 - Prefer behavior assertions over implementation-detail assertions.
 - Map each applicable acceptance criterion or changed observable behavior to the test boundary that proves it; keep a trivial single outcome artifact-light.
-- When changed behavior is deterministic through a viable automated harness, prefer red-green-refactor: add the smallest behavioral test, run it and confirm the intended failure, implement the minimum change to pass, then refactor while the focused tests remain green.
+- Prefer red-green-refactor for deterministic behavior: run a small test, confirm the intended failure, implement minimally, refactor while green.
 - Treat an explicit request for TDD or test-first development as a sequencing requirement. If the behavior already passes, refine the proof or report that no meaningful red phase exists; never break production code to manufacture failure.
 - Do not manufacture a red phase for documentation, generated output, exploratory prototypes, behavior already covered by a passing test, or work without a viable deterministic harness. Use the strongest safe proof and disclose why test-first was not used.
+- Isolate each material condition with positive and negative cases. Give competing records distinct observable values so the wrong record cannot pass by coincidence. Check that omitting the condition changes the expected result.
 - For a bug, first demonstrate the failure when practical, then verify the fix.
 - Cover happy path, meaningful boundaries, errors, permissions, and regression risk in proportion to impact.
 - Stop when the smallest reliable set proves the requested behavior and required checks pass. Broaden or repeat only when a failure, subsequent edit, or uncovered material risk justifies it.

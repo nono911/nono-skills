@@ -6,6 +6,30 @@ installations should pin an exact version.
 
 ## Unreleased
 
+## 0.24.0
+
+Released 2026-12-17.
+
+- Keep the two delivery workflows compact. Load exception and recovery guidance on demand. Implementation and test fixtures now distinguish competing outcomes; review checks whether critical guards can disappear unnoticed.
+
+- Route full feature handoffs and defect closure by requested ownership. Standalone implementation and diagnosis can transfer once before editing. A small change, test or commit alone does not trigger a managed loop. Existing approval gates still apply.
+
+- Journey Board can open a private offline walkthrough directly from screenshots and a JSON spec. The team sees failed branches and observed results, and Back restores the visited path after reload when browser history is available. Public guides still exclude unapproved paths.
+
+- Breaking skill renames: `acceptance-verify` → `browser-qa`, `journey-review` → `journey-board`, `design-board` → `design-mockup`, `delivery-loop` → `end-to-end-feature-delivery`, `bugfix-loop` → `end-to-end-bug-resolution`, `retro` → `retrospective`. Update explicit calls, saved prompts and project guidance. For standalone installs, replace the old folders rather than installing duplicate copies. Existing board comments keep the same storage key and thread IDs. Score historical captures with the matching old checkout; pin 0.23.0 to roll back.
+
+- Browser QA replays one representative failure per distinct defect while retaining first-pass coverage. Simple disposable-site checks avoid nested board/QA loads. The source checkout includes an offline booking benchmark with screenshots and independent replay checks.
+
+- Local non-UI edits can go straight to focused verification. Shared APIs and persisted data require compatibility checks. The optional project template separates QA from captured walkthroughs and mockups; a denied browser is not a successful UI test.
+
+- One-shot tasks skip workspace references unless authority or scope needs clarification. Working UI changes pair `implement` with `ui-design` once in either direction. Advice and mockups remain separate. A denied browser capability must be disclosed rather than repeatedly probed.
+
+- Shorter planning, implementation, review-loop, QA and design instructions. Studio controls and dropdown checks load only for the relevant task. Review budgets are unchanged.
+- Plan detail follows risk and handoff needs. Reviewers challenge claims independently; fixes require evidence. A blocked method does not authorize a different deliverable.
+- New Thai implicit-routing cases pair similar tasks without naming skills. The optional project guidance distinguishes mockups, real screens, captured journeys and QA.
+- The Codex evaluation adapter flags unsupported cases before model calls. The direct-edit benchmark checks that the original parser tests actually ran.
+- Installer previews no longer invoke Codex or write installation state. Install, update and uninstall share a lock. Updates check the target marketplace, bound Codex calls and check for conflicts before rollback. Avoid install/update previews on 0.23.0 and earlier.
+
 ## 0.23.0 — 2026-12-16
 
 - New `journey-review` turns sanitized screenshots from a running UI into a branching review map. Compare matching states, follow retries and export a separate clickable user guide. Missing paths stay visible as gaps; screenshots alone do not establish a QA verdict.
@@ -242,7 +266,7 @@ installations should pin an exact version.
 See [Upgrading from v0.13 to v0.14](docs/upgrading-to-0.14.md) for the migration
 procedure and integration changes.
 
-[Unreleased]: https://github.com/nono911/nono-skills/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/nono911/nono-skills/compare/v0.24.0...HEAD
 [0.17.0]: https://github.com/nono911/nono-skills/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/nono911/nono-skills/compare/v0.15.3...v0.16.0
 [0.15.3]: https://github.com/nono911/nono-skills/compare/v0.15.2...v0.15.3

@@ -101,9 +101,9 @@ const specialistByRisk = Object.freeze({
   concurrency: 'architecture-review',
   performance: 'architecture-review',
   scalability: 'architecture-review',
-  browser: 'acceptance-verify',
-  ui: 'acceptance-verify',
-  'user-journey': 'acceptance-verify',
+  browser: 'browser-qa',
+  ui: 'browser-qa',
+  'user-journey': 'browser-qa',
 });
 
 function isPlainObject(value) {

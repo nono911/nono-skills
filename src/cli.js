@@ -20,8 +20,8 @@ Commands:
 Agent commands:
   agents list             Show detected providers and configuration
   agents setup            Prefer every detected compatible provider
-  agents enable <name>    Prefer a provider for delivery-loop proposals
-  agents disable <name>   Exclude a provider from delivery-loop proposals
+  agents enable <name>    Prefer a provider for end-to-end-feature-delivery proposals
+  agents disable <name>   Exclude a provider from end-to-end-feature-delivery proposals
   agents policy <name> <review-only|isolated-writer>
                           Restrict the durable role policy for a provider
   agents doctor           Diagnose optional provider configuration

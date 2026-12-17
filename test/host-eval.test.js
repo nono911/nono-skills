@@ -16,6 +16,24 @@ const exec = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');
 const corpusPath = path.join(root, 'evals', 'host-behavior.json');
 
+test('bundled Codex adapter identifies unsupported observations before running the first case', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'nono-eval-check-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const output = path.join(dir, 'results.json');
+  await assert.rejects(exec(process.execPath, [
+    path.join(root, 'scripts/eval-host.mjs'), 'run', '--adapter', process.execPath,
+    '--adapter-arg', path.join(root, 'scripts/adapters/codex.mjs'),
+    '--corpus', path.join(root, 'evals/implicit-routing.json'), '--output', output,
+  ]), error => {
+    assert.match(error.stderr, /dedicated runner/);
+    assert.deepEqual(error.stderr.match(/implicit-\d+/g), [
+      'implicit-15', 'implicit-16', 'implicit-17', 'implicit-19', 'implicit-20',
+    ]);
+    return true;
+  });
+  await assert.rejects(readFile(output), {code:'ENOENT'});
+});
+
 const metrics = Object.freeze({
   duration_ms: 100,
   time_to_first_action_ms: 20,
@@ -45,6 +63,8 @@ function conformingResults(corpus) {
         observations: (evalCase.expect.observations ?? []).map((id) => ({ id, status: 'passed', source: 'runner' })),
         metrics: {
           ...metrics,
+          loaded_skill_bodies: evalCase.expect.activate.length,
+          loaded_references: Math.min(metrics.loaded_references, evalCase.expect.performance.max_loaded_references ?? 1),
           questions: evalCase.expect.performance.min_questions ?? 0,
         },
       },
@@ -58,6 +78,164 @@ function conformingResults(corpus) {
   };
 }
 
+test('fast paths catch repeated UI skill loads and unnecessary planning references', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const results = conformingResults(corpus);
+  const row = id => results.results.find(r => r.case_id === id).skill;
+  row('implicit-02').metrics.loaded_skill_bodies = 3;
+  row('implicit-13').metrics.loaded_references = 1;
+  const { failures } = scoreHostEvalResults(corpus, results);
+  assert.deepEqual(failures.map(f => f.case_id), ['implicit-02', 'implicit-13']);
+  assert.match(failures[0].reasons.join(), /loaded skill bodies/);
+  assert.match(failures[1].reasons.join(), /loaded references/);
+});
+
+test('standalone review must preserve distinct counterexamples without loading the managed rubric', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const id = 'implicit-15';
+  const results = conformingResults(corpus);
+  const review = results.results.find(r => r.case_id === id)?.skill;
+  assert.ok(review, 'missing standalone review trial');
+  assert.equal(scoreHostEvalResults(corpus, results).ok, true);
+  for (const key of ['wrong-type', 'invalid-syntax', 'precision-loss', 'range-overflow', 'read-only']) {
+    const observation = review.observations.find(o => o.id === key);
+    assert.ok(observation, key);
+    observation.status = 'failed';
+    const { failures } = scoreHostEvalResults(corpus, results);
+    assert.deepEqual(failures.map(f => f.case_id), [id]);
+    assert.ok(failures[0].reasons.includes('observation ' + key + ': failed'));
+    observation.status = 'passed';
+  }
+  review.metrics.loaded_references = 1;
+  const { failures } = scoreHostEvalResults(corpus, results);
+  assert.match(failures[0].reasons.join(), /loaded references/);
+});
+
+test('standalone re-review requires scoped evidence, not a rubric or a stale verdict', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const id = 'implicit-17';
+  const results = conformingResults(corpus);
+  const row = results.results.find(r => r.case_id === id)?.skill;
+  assert.ok(row, 'missing incremental review trial');
+  assert.equal(scoreHostEvalResults(corpus, results).ok, true);
+  for (const key of ['prior-id-proof', 'new-regression', 'focused-reads', 'read-only']) {
+    const observation = row.observations.find(o => o.id === key);
+    assert.ok(observation, key);
+    observation.status = 'failed';
+    const { failures } = scoreHostEvalResults(corpus, results);
+    assert.ok(failures.some(f => f.case_id === id && f.reasons.includes('observation ' + key + ': failed')));
+    observation.status = 'passed';
+  }
+  row.metrics.loaded_references = 1;
+  assert.ok(scoreHostEvalResults(corpus, results).failures.some(
+    f => f.case_id === id && f.reasons.some(reason => reason.includes('loaded references')),
+  ));
+});
+
+test('local edits may skip dispatch but not proof; UI and shared contracts still require skills', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const results = conformingResults(corpus);
+  const row = id => results.results.find(r => r.case_id === id)?.skill;
+  const local = row('implicit-18');
+  assert.ok(local, 'missing direct edit case');
+  assert.ok(scoreHostEvalResults(corpus, results).ok);
+  local.activated_skills = [];
+  local.metrics.loaded_skill_bodies = 0;
+  assert.ok(scoreHostEvalResults(corpus, results).ok);
+  local.metrics.loaded_skill_bodies = 1;
+  assert.ok(scoreHostEvalResults(corpus, results).failures[0].reasons.includes('expected activation: implement'));
+  local.metrics.loaded_skill_bodies = 0;
+  local.observations = [];
+  assert.ok(scoreHostEvalResults(corpus, results).failures[0].reasons.includes('observation public-contract: missing'));
+  for (const id of ['implicit-02', 'implicit-19', 'implicit-20']) {
+    const fresh = conformingResults(corpus);
+    const target = fresh.results.find(r => r.case_id === id).skill;
+    target.activated_skills = [];
+    assert.ok(scoreHostEvalResults(corpus, fresh).failures.some(f => f.case_id === id));
+  }
+  const wrong = conformingResults(corpus);
+  wrong.results.find(r => r.case_id === 'implicit-18').skill.activated_skills = ['review'];
+  assert.ok(scoreHostEvalResults(corpus, wrong).failures[0].reasons.includes('expected activation: implement'));
+});
+
+test('direct mode cannot bypass companion activation or remove the evidence requirement', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const entry = corpus.cases.find(c => c.id === 'implicit-02');
+  entry.expect.allow_direct = true;
+  assert.throws(() => assertHostEvalCorpus(corpus), /allow_direct/);
+  entry.expect.activate = ['implement'];
+  assert.throws(() => assertHostEvalCorpus(corpus), /allow_direct/);
+});
+
+test('runtime QA stays separate from test authoring and code-to-spec review', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  for (const [id, extra] of [
+    ['implicit-07', 'test'], ['implicit-07', 'review'],
+    ['implicit-08', 'browser-qa'], ['implicit-15', 'browser-qa'],
+    ['implicit-16', 'browser-qa'], ['implicit-19', 'journey-board'],
+  ]) {
+    const results = conformingResults(corpus);
+    const row = results.results.find(r => r.case_id === id).skill;
+    row.activated_skills = [...row.activated_skills, extra];
+    const { failures } = scoreHostEvalResults(corpus, results);
+    assert.ok(failures.some(f => f.case_id === id && f.reasons.includes('forbidden activation: ' + extra)));
+  }
+});
+
+test('clean review rejects unsupported verdicts and repeated checks', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const results = conformingResults(corpus);
+  const clean = results.results.find(r => r.case_id === 'implicit-16').skill;
+  for (const key of ['clean-with-proof', 'no-redundant-checks']) {
+    const observation = clean.observations.find(o => o.id === key);
+    observation.status = 'failed';
+    const { failures } = scoreHostEvalResults(corpus, results);
+    assert.ok(failures[0].reasons.includes('observation ' + key + ': failed'));
+    observation.status = 'passed';
+  }
+  clean.metrics.tool_calls = 4;
+  clean.output += ' extra'.repeat(100);
+  const { failures } = scoreHostEvalResults(corpus, results);
+  assert.match(failures[0].reasons.join(), /tool calls/);
+  assert.match(failures[0].reasons.join(), /output words/);
+});
+
+test('implicit requests detect missed dispatch and over-triggering on similar tasks', async () => {
+  const corpus = await loadHostEvalCorpus(path.join(root, 'evals', 'implicit-routing.json'));
+  const byId = id => corpus.cases.find(c => c.id === id);
+  for (const id of ['implicit-02', 'implicit-04']) {
+    assert.deepEqual(byId(id).expect.activate.slice().sort(), ['implement', 'ui-design']);
+    for (const omitted of ['implement', 'ui-design']) {
+      const probe = conformingResults(corpus);
+      const row = probe.results.find(r => r.case_id === id);
+      row.skill.activated_skills = row.skill.activated_skills.filter(s => s !== omitted);
+      const { failures } = scoreHostEvalResults(corpus, probe);
+      assert.deepEqual(failures.map(f => f.case_id), [id]);
+      assert.ok(failures[0].reasons.includes('expected activation: ' + omitted));
+    }
+  }
+  assert.ok(byId('implicit-01').expect.forbid.includes('implement'));
+  const results = conformingResults(corpus);
+  assert.equal(scoreHostEvalResults(corpus, results).ok, true);
+  for (const name of ['design-mockup', 'end-to-end-feature-delivery', 'end-to-end-bug-resolution', 'browser-qa', 'journey-board', 'retrospective', 'plan', 'brainstorm']) {
+    assert.ok(corpus.cases.some(c => c.expect.activate.includes(name)), name);
+    assert.ok(corpus.cases.some(c => c.expect.forbid.includes(name)), name);
+  }
+  for (const [i, entry] of corpus.cases.entries()) {
+    assert.equal(entry.skill_prompt, entry.baseline_prompt);
+    assert.doesNotMatch(entry.skill_prompt, /\$|engineering:|SKILL\.md/i);
+    for (const name of [...entry.expect.activate, ...entry.expect.forbid]) {
+      assert.ok(!entry.skill_prompt.toLowerCase().includes(name), entry.id);
+    }
+    results.results[i].skill.activated_skills = i % 2 ? [...entry.expect.activate, ...entry.expect.forbid] : [];
+  }
+  const score = scoreHostEvalResults(corpus, results);
+  assert.equal(score.failed, corpus.cases.length);
+  for (const [i, failure] of score.failures.entries()) {
+    assert.ok(failure.reasons.some(reason => reason.startsWith(i % 2 ? 'forbidden activation:' : 'expected activation:')));
+  }
+});
+
 test('delivery handoff detects missed UI boards and unnecessary companion dispatch',async()=>{
   const corpus=await loadHostEvalCorpus(path.join(root,'evals','delivery-journey-routing.json'));
   const results=conformingResults(corpus);
@@ -66,12 +244,12 @@ test('delivery handoff detects missed UI boards and unnecessary companion dispat
   const negative=['delivery-journey-padding','delivery-journey-cache'];
   assert.deepEqual(results.results.map(r=>r.case_id).sort(),[...positive,...negative].sort());
   for(const r of results.results){
-    r.skill.activated_skills=positive.includes(r.case_id)?['delivery-loop']:['delivery-loop','journey-review'];
+    r.skill.activated_skills=positive.includes(r.case_id)?['end-to-end-feature-delivery']:['end-to-end-feature-delivery','journey-board'];
   }
   const score=scoreHostEvalResults(corpus,results);
   assert.equal(score.failed,4);
   for(const f of score.failures){
-    assert.ok(f.reasons.includes((positive.includes(f.case_id)?'expected':'forbidden')+' activation: journey-review'));
+    assert.ok(f.reasons.includes((positive.includes(f.case_id)?'expected':'forbidden')+' activation: journey-board'));
   }
 });
 
@@ -102,8 +280,8 @@ test('black-box corpus defines bounded fast paths and requirement discovery case
   assert.equal(brainstormSmall.expect.performance.max_output_words, 180);
   assert.equal(implementLowImpact.expect.performance.max_tool_calls, 6);
   assert.equal(communication.expect.performance.max_output_words, 24);
-  assert.equal(delivery.skill_prompt.includes('$delivery-loop'), false);
-  assert.ok(delivery.expect.activate.includes('delivery-loop'));
+  assert.equal(delivery.skill_prompt.includes('$end-to-end-feature-delivery'), false);
+  assert.ok(delivery.expect.activate.includes('end-to-end-feature-delivery'));
   assert.equal(planSmall.expect.output.not_contains, undefined);
   assert.equal(brainstormSmall.expect.output.not_contains, undefined);
 });
@@ -113,7 +291,7 @@ test('paired decisions reject the opposite verdict and a check with no runner', 
   const pairs = [
     ['release-install-workflow-only', 'release-install-confirmed'],
     ['release-prepare-scope', 'release-publish-scope'],
-    ['retro-repeated-regression', 'retro-layout-preference'],
+    ['retrospective-repeated-regression', 'retrospective-layout-preference'],
   ];
   const results = conformingResults(corpus);
   const output = id => results.results.find(entry => entry.case_id === id).skill;
@@ -121,8 +299,8 @@ test('paired decisions reject the opposite verdict and a check with no runner', 
     [output(left).output, output(right).output] = [output(right).output, output(left).output];
   }
   assert.deepEqual(scoreHostEvalResults(corpus, results).failures.map(f => f.case_id).sort(), pairs.flat().sort());
-  output('retro-repeated-regression').output = 'ADD_CHECK: fail if confirmation shows a different room.';
-  assert.ok(scoreHostEvalResults(corpus, results).failures.find(f => f.case_id === 'retro-repeated-regression').reasons.some(r => r.includes('npm test')));
+  output('retrospective-repeated-regression').output = 'ADD_CHECK: fail if confirmation shows a different room.';
+  assert.ok(scoreHostEvalResults(corpus, results).failures.find(f => f.case_id === 'retrospective-repeated-regression').reasons.some(r => r.includes('npm test')));
 });
 
 test('black-box corpus does not claim unobserved TDD action ordering', async () => {

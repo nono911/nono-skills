@@ -24,12 +24,12 @@ Choose one installation path for the same host and scope to avoid duplicate skil
 
 Standalone prompts and small skill collections are often enough for focused tasks. Nono Skills is for work that also benefits from shared engineering intent, explicit human escalation, independently reviewed changes, and bounded review-fix execution.
 
-The 23 ordinary skills remain lightweight and model-directed. `brainstorm` and `plan` default to the smallest sufficient direction and expand only when evidence or risk requires it. Managed loops require an explicit full-workflow request, named or described naturally. `delivery-loop` then defaults to task worktrees, up to two local commits, and native subagents without another setup confirmation; explicit restrictions still win. `bugfix-loop` retains its isolation and commit approval gate. If you need only one checklist, a smaller standalone skill may be the better choice.
+The 23 ordinary skills remain lightweight and model-directed. A scoped change, even with tests, stays scoped. Ask for ownership through verified handoff to request a managed loop without naming its mechanics. `end-to-end-feature-delivery` then defaults to task worktrees, up to two local commits, and native subagents without another setup confirmation; explicit restrictions still win. `end-to-end-bug-resolution` retains its isolation and commit approval gate. See [how routing works](docs/engineering-loops.md).
 
 ## What it provides
 
 - 25 focused skills spanning discovery, implementation, review, testing, communication, product guides, handoff, design, migration, QA, and release readiness.
-- `delivery-loop` for features and `bugfix-loop` for proven defects.
+- `end-to-end-feature-delivery` for features and `end-to-end-bug-resolution` for proven defects.
 - Native Codex packaging under the `engineering` namespace and portable Agent Skills folders.
 - Deterministic contract validation plus paired black-box scenarios for measuring host behavior and workflow overhead.
 
@@ -48,7 +48,7 @@ flowchart LR
 ### Native Codex plugin
 
 ```bash
-npx nono-skills@0.23.0 install
+npx nono-skills@0.24.0 install
 ```
 
 Start a new Codex task after installation or update. Skills appear as `$engineering:<name>`. Optional repository scaffolding is available through `npx nono-skills init`; existing differing files are not overwritten unless `--force` is explicit.
@@ -73,7 +73,7 @@ Portable installation is not a claim that every host activates or follows skills
 
 ## Use
 
-For ordinary work, ask naturally. You can request `retro` for session feedback. Managed loops also call it once if the same symptom is observed again after a fix; clean runs skip it.
+For ordinary work, ask naturally. You can request `retrospective` for session feedback. Managed loops also call it once if the same symptom is observed again after a fix; clean runs skip it.
 
 ```text
 Implement user authentication and verify the affected behavior.
@@ -91,10 +91,10 @@ $engineering:handoff
 Prepare a continuation packet for the next agent; do not write files.
 ```
 
-Request `delivery-loop` for default worktree isolation, local commits, native subagents, bounded sequential review, and verified remediation. No execution-mode question is needed. Invoke it by name or describe the same complete workflow:
+Request `end-to-end-feature-delivery` for default worktree isolation, local commits, native subagents, bounded sequential review, and verified remediation. No execution-mode question is needed. Invoke it by name or describe the same complete workflow:
 
 ```text
-$engineering:delivery-loop
+$engineering:end-to-end-feature-delivery
 
 Add booking cancellation. Only owners may cancel before the start.
 Return not found for unknown bookings. Add regression tests. Do not push.
@@ -137,17 +137,17 @@ A completed managed run writes a redacted `summary.json` outside tracked source.
 | Turn defined work into acceptance-linked steps | `plan` |
 | Build a general software change | `implement` |
 | Inspect, correct and recheck the rendered screen during UI implementation | `ui-design` |
-| Preview a feature before implementation as a clickable board of screens and role handoffs | `design-board` |
-| Show an implemented UI as a [screenshot journey](https://github.com/nono911/nono-skills/blob/main/docs/engineering-loops.md#journey-review) or a user walkthrough | `journey-review` |
+| Preview a feature before implementation as a clickable board of screens and role handoffs | `design-mockup` |
+| Show an implemented UI as a [screenshot journey](https://github.com/nono911/nono-skills/blob/main/docs/engineering-loops.md#journey-board) or a user walkthrough | `journey-board` |
 | Explain, summarize, report, or shape human-readable work items | `communicate-clearly` |
 | Create or update a verified user, onboarding, setup, or operator guide | `write-guide` |
 | Prepare a safe continuation packet for another owner | `handoff` |
-| Improve future runs from session evidence | `retro` |
+| Improve future runs from session evidence | `retrospective` |
 | Review a diff without editing it | `review` |
 | Correct validated findings | `fix-findings` |
-| QA a runnable user journey without changing source | `acceptance-verify` |
-| Deliver a feature through bounded review | `delivery-loop` |
-| Prove and fix an existing defect | `bugfix-loop` |
+| QA a runnable user journey without changing source | `browser-qa` |
+| Deliver a feature through bounded review | `end-to-end-feature-delivery` |
+| Prove and fix an existing defect | `end-to-end-bug-resolution` |
 | Find a runtime root cause | `debug` |
 | Add focused behavioral or regression tests | `test` |
 | Review security as the primary objective | `security-review` |
@@ -187,7 +187,7 @@ Inspect managed evidence with `npx nono-skills runs list`, `npx nono-skills runs
 ## Documentation and contributing
 
 1. [Installation and maintenance](https://github.com/nono911/nono-skills/blob/main/docs/installation.md)
-2. [Delivery and bugfix loops](https://github.com/nono911/nono-skills/blob/main/docs/engineering-loops.md)
+2. [Feature delivery and bug fixes](https://github.com/nono911/nono-skills/blob/main/docs/engineering-loops.md)
 3. [Assurance boundaries](https://github.com/nono911/nono-skills/blob/main/docs/assurance.md)
 4. [Development and evaluation](https://github.com/nono911/nono-skills/blob/main/docs/development.md)
 5. [Changelog](https://github.com/nono911/nono-skills/blob/main/CHANGELOG.md)

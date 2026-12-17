@@ -1,14 +1,18 @@
 # Engineering loops
 
-`delivery-loop` and `bugfix-loop` are opt-in workflows for changes that justify isolation, independent review, and a bounded remediation cycle. They may be selected from the skill name or an explicit natural-language request for that complete workflow. Ordinary implementation or bug fixing without the isolation, commit, and review-fix intent does not activate them.
+Choose by the responsibility requested, not file count or complexity. A tiny reversible edit needs focused proof. Scoped product work goes to `implement`; diagnosis alone goes to `debug` without edits. Adding a test or requesting a commit alone never opts into managed delivery.
+
+Name the loop or request ownership in plain language. “Own waitlist signups through verified handoff” asks for `end-to-end-feature-delivery`. “Take the duplicate-charge defect through root cause, verified repair and recurrence prevention” asks for `end-to-end-bug-resolution`. Neither requires spelling out workflow mechanics. If intent is unclear, stay within the explicit scope.
+
+Standalone `implement` or `debug` can transfer that request once, before editing, with existing evidence and restrictions. A child never starts a loop. Choosing a skill does not override its approval gates. Host discovery varies; the optional project template adds a short routing hint.
 
 ## Local defaults and authority
 
-An explicit request to execute `delivery-loop`, by name or equivalent full-workflow intent, includes task worktrees, up to two local commits, and native subagents without another setup confirmation. The agent announces its base, branch, and worktree path, then proceeds. A host-managed task worktree is reused without nesting or renaming; otherwise the requested base or current committed HEAD is used with a contextual branch and unused path. Unrelated uncommitted work is preserved, not silently copied or committed.
+An explicit request to execute `end-to-end-feature-delivery`, by name or equivalent full-workflow intent, includes task worktrees, up to two local commits, and native subagents without another setup confirmation. The agent announces its base, branch, and worktree path, then proceeds. A host-managed task worktree is reused without nesting or renaming; otherwise the requested base or current committed HEAD is used with a contextual branch and unused path. Unrelated uncommitted work is preserved, not silently copied or committed.
 
 User, repository, and host restrictions override these defaults. Discussing the skill, planning-only requests, and ordinary implementation do not grant this local authority. Ambiguous scope or base, missing reviewer capability, Git identity/remote restrictions, and explicitly prohibited local actions still require resolution. Optional durable documents retain their workspace-consent gate; mandatory controller records need no separate setup approval.
 
-`bugfix-loop` is unchanged: invoking it alone does not grant worktree or commit authority. Unless already authorized, the agent proposes the base, branch, worktree path, and up to two local commits for one approval.
+`end-to-end-bug-resolution` is unchanged: invoking it alone does not grant worktree or commit authority. Unless already authorized, the agent proposes the base, branch, worktree path, and up to two local commits for one approval.
 
 Host-managed branch names are preserved. For a CLI-created branch, repository conventions and explicit user choices take precedence; otherwise the loop derives a host-neutral prefix from the primary change, such as `feature/`, `fix/`, `hotfix/`, `docs/`, or `refactor/`. An agent-name prefix such as `codex/` is never the default.
 
@@ -19,7 +23,7 @@ The two commits are:
 
 Push, merge, release, deploy, production mutation, external execution, worktree removal, and branch deletion remain separately authorized. Only loop-owned unpushed commits may be amended; the implementation commit is amendable only before review.
 
-## Delivery loop
+## End-to-End Feature Delivery
 
 1. Inspect acceptance outcomes, risks, and repository rules; apply the local defaults without a setup approval or provider menu.
 2. Before isolation, use `plan` to split broad work into the smallest independently verifiable slices and ask which slice to deliver.
@@ -35,14 +39,14 @@ human approval. Approval permits one linked v2 successor at the current HEAD;
 the controller preserves the legacy run unchanged and never purges it as an
 upgrade shortcut.
 
-## Bugfix loop
+## End-to-End Bug Resolution
 
 1. Define observed versus expected behavior and safe reproduction evidence.
 2. Start or resume a managed bugfix run.
 3. Activate `debug` to support a causal chain before changing production code.
 4. Activate `test` for the smallest stable regression proof and confirm it fails for the expected reason.
 5. Activate `implement` for the minimal compatible root-cause fix.
-6. Verify, commit, review the exact HEAD, triage, and remediate as in the delivery loop.
+6. Verify, commit, review the exact HEAD, triage, and remediate as in `end-to-end-feature-delivery`.
 
 If the symptom cannot be reproduced safely or no pre-fix failure can be demonstrated, the agent reports the evidence gap instead of claiming a proven fix.
 
@@ -62,7 +66,7 @@ The reviewer must be a fresh project-scoped read-only agent or subagent, receive
 
 ## Native and external execution
 
-Native agents or subagents from the active host are the default. Delivery-loop does not ask the user to select a mode or present an unsolicited External/Hybrid menu. In native mode, an unavailable fresh read-only reviewer stops the loop rather than triggering a provider switch. External or Hybrid execution is used only after explicit selection and per-run consent. External results must echo the task identity, role, source scope, snapshot, and result contract. A provider that implemented a change cannot be the sole general reviewer for that change.
+Native agents or subagents from the active host are the default. `end-to-end-feature-delivery` does not ask the user to select a mode or present an unsolicited External/Hybrid menu. In native mode, an unavailable fresh read-only reviewer stops the loop rather than triggering a provider switch. External or Hybrid execution is used only after explicit selection and per-run consent. External results must echo the task identity, role, source scope, snapshot, and result contract. A provider that implemented a change cannot be the sole general reviewer for that change.
 
 The human and orchestrator retain business behavior, UX direction, architecture or public-contract choices, and unresolved ambiguity. Delegated work must be separable and receive a compact self-contained packet with accepted decisions, bounded scope, applicable acceptance IDs, required proof, and forbidden actions. Selection is based on required capabilities, risk, ambiguity, proof quality, and coordination cost rather than provider prestige; when comparable cost or speed is available, the lowest-cost eligible option is preferred without weakening the contract.
 
@@ -72,16 +76,18 @@ General implementation is TDD-preferred, not blindly TDD-mandatory. When changed
 
 An explicit user request for TDD or test-first development is a requirement. If no meaningful red phase can be demonstrated, the agent stops and reports the blocker instead of silently claiming TDD.
 
-## Journey review
+## Journey board
 
-At handoff, `delivery-loop` calls `journey-review` once for an implemented multi-step UI change or consequential branch (including error recovery within one screen). Skip backend, cosmetic and single-state work. Reuse current sanitized captures from `acceptance-verify` at choice and outcome points. A missing companion or capture is a reporting gap, never a reason to invent screenshots, reset budgets or change a QA verdict.
+At handoff, `end-to-end-feature-delivery` calls `journey-board` once for an implemented multi-step UI change or consequential branch (including error recovery within one screen). Skip backend, cosmetic and single-state work. Reuse current sanitized captures from `browser-qa` at choice and outcome points. A missing companion or capture is a reporting gap, never a reason to invent screenshots, reset budgets or change a QA verdict.
 
-Ask “Show the checkout and retry paths from the tested build” for an offline map. To teach users, ask “Walk new customers through checkout with the verified screenshots”. Share only the reviewed `guide.html` export; the review board retains internal data even in walkthrough mode. For proposed screens use `design-board`; for a manual use `write-guide`.
+Ask “Show the checkout and retry paths from the tested build” for an offline map. To teach users, ask “Walk new customers through checkout with the verified screenshots”. Share only the reviewed `guide.html` export; the review board retains internal data even in walkthrough mode. For proposed screens use `design-mockup`; for a manual use `write-guide`.
 
-With a compatible local FigCraft CLI, the review opens as a numbered `review.figcraft` prototype with native comments. `index.html` remains the fallback and provides coverage and comparison, including optional design vs capture pairs. Comments do not sync between formats. Live replies require explicit opt-in and the `design-board` companion's evidence-only `watch-journey` mode. No listener starts on build.
+For a private [offline team walkthrough](../plugin/skills/journey-board/SKILL.md#offline-team-walkthrough), set `"start":"walk"` and build with `--html`. The team can click through both successful and failed paths without modifying the viewer. The printed counts check structure, not actual clicks.
+
+With a compatible local FigCraft CLI, the review opens as a numbered `review.figcraft` prototype with native comments. `index.html` remains the fallback and provides coverage and comparison, including optional design vs capture pairs. Comments do not sync between formats. Live replies require explicit opt-in and the `design-mockup` companion's evidence-only `watch-journey` mode. No listener starts on build.
 
 ## Verification reuse and retrospectives
 
 Final verification may reuse accessible passing results only when the tested snapshot, dependencies, configuration, environment, and coverage remain valid and policy permits reuse. A shared HEAD alone is insufficient if relevant uncommitted inputs changed. Required controller events still bind evidence to the current HEAD, and each review remains independent. Disclose reuse instead of claiming a fresh execution.
 
-The orchestrator invokes `retro` at most once automatically per run: a check, reviewer, or user must observe the same failure again after an attempted fix for that symptom. Ordinary completion, a duplicate report on the same snapshot, a different defect, or budget exhaustion alone does not qualify. The original fixer may add or strengthen a regression test in an authorized fix phase without further approval. If the controller has stopped the run, report the gap without edits. Ask before changing shared rules; never reopen the run or extend its budget.
+The orchestrator invokes `retrospective` at most once automatically per run: a check, reviewer, or user must observe the same failure again after an attempted fix for that symptom. Ordinary completion, a duplicate report on the same snapshot, a different defect, or budget exhaustion alone does not qualify. The original fixer may add or strengthen a regression test in an authorized fix phase without further approval. If the controller has stopped the run, report the gap without edits. Ask before changing shared rules; never reopen the run or extend its budget.

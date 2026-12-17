@@ -3,14 +3,18 @@ import { constants } from 'node:fs';
 import { lstat, open, readFile, realpath, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 
-import { readMarketplace, removeMarketplaceEntry, verifyOwnership, writeJsonAtomic } from './plugin-state.js';
+import { readMarketplace, removeMarketplaceEntry, verifyOwnership, withInstallerLock, writeJsonAtomic } from './plugin-state.js';
 
 async function exists(file) {
   try { await stat(file); return true; }
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
 }
 
-export async function uninstallPlugin({ home, runCodex }) {
+export async function uninstallPlugin(context) {
+  return withInstallerLock(context.home, () => removeOwnedPlugin(context));
+}
+
+async function removeOwnedPlugin({ home, runCodex }) {
   const pluginRoot = path.join(home, 'plugins', 'engineering');
   const statePath = path.join(pluginRoot, '.installer-state.json');
   if (!await exists(statePath)) throw new Error('Engineering plugin is not owned by this installer');

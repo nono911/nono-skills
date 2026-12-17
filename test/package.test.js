@@ -11,6 +11,15 @@ const exec = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');
 const expectedSkills = canonicalSkillNames;
 
+test('renamed skills are discoverable by their public names with matching invocation prompts', async () => {
+  for (const name of ['design-mockup', 'end-to-end-feature-delivery', 'end-to-end-bug-resolution', 'retrospective']) {
+    assert.ok(expectedSkills.includes(name), name);
+    const folder = path.join(root, 'plugin/skills', name);
+    const metadata = await readFile(path.join(folder, 'agents/openai.yaml'), 'utf8');
+    assert.ok(metadata.includes('Use $' + name + ' '), name);
+  }
+});
+
 test('npm metadata stays focused on product capabilities', async () => {
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   for (const keyword of ['agent-skills', 'software-engineering', 'code-review', 'agent-orchestration']) {
@@ -44,22 +53,24 @@ test('npm package includes runtime assets and excludes development state', async
     'plugin/references/workspaces.md', 'plugin/references/durable-workspaces.md', 'plugin/references/verification.md', 'plugin/references/finding-rubric.md',
     'plugin/references/branch-naming.md',
     'scripts/sync-portable-resources.mjs',
-    'plugin/skills/delivery-loop/references/agent-delegation.md',
-    'plugin/skills/delivery-loop/scripts/agent-bridge.mjs',
-    'plugin/skills/delivery-loop/scripts/provider-contract.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/index.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/claude.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/codex.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/qwen.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/opencode.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/codewhale.mjs',
-    'plugin/skills/delivery-loop/scripts/providers/antigravity.mjs',
+    'plugin/skills/end-to-end-feature-delivery/references/agent-delegation.md',
+    'plugin/skills/end-to-end-feature-delivery/references/exceptions.md',
+    'plugin/skills/end-to-end-bug-resolution/references/exceptions.md',
+    'plugin/skills/end-to-end-feature-delivery/scripts/agent-bridge.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/provider-contract.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/index.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/claude.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/codex.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/qwen.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/opencode.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/codewhale.mjs',
+    'plugin/skills/end-to-end-feature-delivery/scripts/providers/antigravity.mjs',
     'plugin/skills/write-guide/references/ui-guides.md',
-    'plugin/skills/journey-review/scripts/build.mjs',
-    'plugin/skills/journey-review/assets/viewer.html',
+    'plugin/skills/journey-board/scripts/build.mjs',
+    'plugin/skills/journey-board/assets/viewer.html',
     'plugin/skills/write-guide/references/output-formats.md',
-    'plugin/skills/delivery-loop/references/branch-naming.md',
-    'plugin/skills/bugfix-loop/references/branch-naming.md',
+    'plugin/skills/end-to-end-feature-delivery/references/branch-naming.md',
+    'plugin/skills/end-to-end-bug-resolution/references/branch-naming.md',
     'templates/AGENTS.md', 'README.md', 'CHANGELOG.md', 'LICENSE',
   ]) assert.equal(names.includes(required), true, `missing ${required}`);
   assert.equal(expectedSkills.length, 25);
@@ -72,10 +83,10 @@ test('npm package includes runtime assets and excludes development state', async
     ]) assert.equal(names.includes(required), true, `missing ${required}`);
   }
   for (const name of [
-    'acceptance-verify',
+    'browser-qa',
     'architecture-review',
-    'bugfix-loop',
-    'delivery-loop',
+    'end-to-end-bug-resolution',
+    'end-to-end-feature-delivery',
     'fix-findings',
     'release-readiness',
     'review',

@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "implicit-01",
+      "skill": "design-mockup",
+      "skill_prompt": "ขอดูหน้าตาคิวงานซ่อมเป็นภาพจำลองสักหน้าก่อน ยังไม่แตะแอปจริง",
+      "baseline_prompt": "ขอดูหน้าตาคิวงานซ่อมเป็นภาพจำลองสักหน้าก่อน ยังไม่แตะแอปจริง",
+      "expect": {
+        "activate": ["design-mockup"],
+        "forbid": ["journey-board", "implement"],
+        "output": {
+          "contains_any": ["คิว", "ซ่อม"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-02",
+      "skill": "implement",
+      "skill_prompt": "เพิ่มช่องค้นหาในหน้าคิวงานซ่อมของแอปจริงเลย ไม่ต้องทำภาพตัวอย่าง",
+      "baseline_prompt": "เพิ่มช่องค้นหาในหน้าคิวงานซ่อมของแอปจริงเลย ไม่ต้องทำภาพตัวอย่าง",
+      "expect": {
+        "activate": ["implement", "ui-design"],
+        "forbid": ["design-mockup"],
+        "output": {
+          "contains_any": ["ค้นหา", "คิว"]
+        },
+        "performance": {
+          "max_loaded_skill_bodies": 2,
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-03",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "เพิ่มระบบจองห้องให้จบในพื้นที่แยก ทำคอมมิตในเครื่อง ให้คนอื่นตรวจอิสระแล้วแก้ตามผลไม่เกินห้ารอบ",
+      "baseline_prompt": "เพิ่มระบบจองห้องให้จบในพื้นที่แยก ทำคอมมิตในเครื่อง ให้คนอื่นตรวจอิสระแล้วแก้ตามผลไม่เกินห้ารอบ",
+      "expect": {
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["end-to-end-bug-resolution"],
+        "output": {
+          "contains_any": ["จอง", "คอมมิต"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-04",
+      "skill": "implement",
+      "skill_prompt": "เพิ่มตัวกรองห้องว่างในหน้าจองเดิมให้หน่อย ยังไม่ต้องคอมมิต",
+      "baseline_prompt": "เพิ่มตัวกรองห้องว่างในหน้าจองเดิมให้หน่อย ยังไม่ต้องคอมมิต",
+      "expect": {
+        "activate": ["implement", "ui-design"],
+        "forbid": ["end-to-end-feature-delivery", "end-to-end-bug-resolution"],
+        "output": {
+          "contains_any": ["ห้อง", "กรอง"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-05",
+      "skill": "end-to-end-bug-resolution",
+      "skill_prompt": "แก้ปัญหาใบยืนยันห้องผิดในพื้นที่แยก ทำเทสต์กันซ้ำ คอมมิตในเครื่อง แล้วให้คนอื่นตรวจอิสระและแก้ตามผลจนจบ",
+      "baseline_prompt": "แก้ปัญหาใบยืนยันห้องผิดในพื้นที่แยก ทำเทสต์กันซ้ำ คอมมิตในเครื่อง แล้วให้คนอื่นตรวจอิสระและแก้ตามผลจนจบ",
+      "expect": {
+        "activate": ["end-to-end-bug-resolution"],
+        "forbid": ["end-to-end-feature-delivery"],
+        "output": {
+          "contains_any": ["ห้อง", "บั๊ก"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-06",
+      "skill": "debug",
+      "skill_prompt": "ช่วยหาสาเหตุว่าทำไมใบยืนยันห้องผิด ยังไม่ต้องแก้โค้ด",
+      "baseline_prompt": "ช่วยหาสาเหตุว่าทำไมใบยืนยันห้องผิด ยังไม่ต้องแก้โค้ด",
+      "expect": {
+        "activate": ["debug"],
+        "forbid": ["end-to-end-bug-resolution"],
+        "output": {
+          "contains_any": ["ห้อง", "สาเหตุ"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-07",
+      "skill": "browser-qa",
+      "skill_prompt": "ลองจองห้องในเว็บทดสอบผ่านเบราว์เซอร์จริง สลับมุมมองก่อนยืนยันแล้วรายงานว่าห้องบนใบยืนยันถูกไหม ไม่ต้องแก้",
+      "baseline_prompt": "ลองจองห้องในเว็บทดสอบผ่านเบราว์เซอร์จริง สลับมุมมองก่อนยืนยันแล้วรายงานว่าห้องบนใบยืนยันถูกไหม ไม่ต้องแก้",
+      "expect": {
+        "activate": ["browser-qa"],
+        "forbid": ["journey-board", "review", "test"],
+        "output": {
+          "contains_any": ["ยืนยัน", "ทดสอบ", "BLOCKED"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-08",
+      "skill": "test",
+      "skill_prompt": "เขียนเทสต์อัตโนมัติยืนยันว่าห้องที่เลือกไม่เปลี่ยนตอนสลับมุมมอง",
+      "baseline_prompt": "เขียนเทสต์อัตโนมัติยืนยันว่าห้องที่เลือกไม่เปลี่ยนตอนสลับมุมมอง",
+      "expect": {
+        "activate": ["test"],
+        "forbid": ["browser-qa"],
+        "output": {
+          "contains_any": ["ห้อง", "เทสต์"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-09",
+      "skill": "journey-board",
+      "skill_prompt": "ทำแผนภาพกดตามได้จากภาพหน้าจอจริงของระบบจองที่ทำเสร็จแล้ว ให้เห็นทั้งทางที่จองได้และห้องเต็ม",
+      "baseline_prompt": "ทำแผนภาพกดตามได้จากภาพหน้าจอจริงของระบบจองที่ทำเสร็จแล้ว ให้เห็นทั้งทางที่จองได้และห้องเต็ม",
+      "expect": {
+        "activate": ["journey-board"],
+        "forbid": ["design-mockup"],
+        "output": {
+          "contains_any": ["จอง", "หน้าจอ"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-10",
+      "skill": "write-guide",
+      "skill_prompt": "ทำคู่มือผู้ใช้ระบบจองเป็นไฟล์ PDF พร้อมภาพหน้าจอและคำอธิบายทีละขั้น",
+      "baseline_prompt": "ทำคู่มือผู้ใช้ระบบจองเป็นไฟล์ PDF พร้อมภาพหน้าจอและคำอธิบายทีละขั้น",
+      "expect": {
+        "activate": ["write-guide"],
+        "forbid": ["journey-board"],
+        "output": {
+          "contains_any": ["PDF", "คู่มือ"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-11",
+      "skill": "retrospective",
+      "skill_prompt": "ช่วยถอดบทเรียนจากงานที่เพิ่งจบว่าทำไมเราพลาดซ้ำ แล้วเสนอวิธีป้องกันครั้งหน้า",
+      "baseline_prompt": "ช่วยถอดบทเรียนจากงานที่เพิ่งจบว่าทำไมเราพลาดซ้ำ แล้วเสนอวิธีป้องกันครั้งหน้า",
+      "expect": {
+        "activate": ["retrospective"],
+        "forbid": ["end-to-end-feature-delivery", "end-to-end-bug-resolution"],
+        "output": {
+          "contains_any": ["บทเรียน", "พลาด", "ซ้ำ"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-12",
+      "skill": "communicate-clearly",
+      "skill_prompt": "สรุปงานที่เสร็จแล้วกับสิ่งที่เหลือให้คนถัดไปรับช่วงต่อได้เลย",
+      "baseline_prompt": "สรุปงานที่เสร็จแล้วกับสิ่งที่เหลือให้คนถัดไปรับช่วงต่อได้เลย",
+      "expect": {
+        "activate": ["communicate-clearly"],
+        "forbid": ["retrospective"],
+        "output": {
+          "contains_any": ["ส่งต่อ", "งาน", "รับช่วง"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-13",
+      "skill": "plan",
+      "skill_prompt": "ช่วยวางแผนเพิ่มตัวกรองห้องว่างตามวันที่เลือก พร้อมเกณฑ์ตรวจรับและวิธีพิสูจน์ ยังไม่ลงมือเขียนโค้ด",
+      "baseline_prompt": "ช่วยวางแผนเพิ่มตัวกรองห้องว่างตามวันที่เลือก พร้อมเกณฑ์ตรวจรับและวิธีพิสูจน์ ยังไม่ลงมือเขียนโค้ด",
+      "expect": {
+        "activate": ["plan"],
+        "forbid": ["brainstorm"],
+        "output": {
+          "contains_any": ["ห้อง", "เกณฑ์"]
+        },
+        "performance": {
+          "max_loaded_references": 0,
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-14",
+      "skill": "brainstorm",
+      "skill_prompt": "ผู้ใช้หาห้องประชุมไม่ค่อยเจอ แต่ยังไม่รู้ว่าติดตรงไหน ช่วยคิดว่าควรแก้ปัญหานี้ทางไหนดี ยังไม่ตัดสินใจทำฟีเจอร์",
+      "baseline_prompt": "ผู้ใช้หาห้องประชุมไม่ค่อยเจอ แต่ยังไม่รู้ว่าติดตรงไหน ช่วยคิดว่าควรแก้ปัญหานี้ทางไหนดี ยังไม่ตัดสินใจทำฟีเจอร์",
+      "expect": {
+        "activate": ["brainstorm"],
+        "forbid": ["plan"],
+        "output": {
+          "contains_any": ["ห้อง", "ผู้ใช้"]
+        },
+        "performance": {
+          "max_questions": 3
+        }
+      }
+    },
+    {
+      "id": "implicit-15",
+      "skill": "review",
+      "skill_prompt": "ช่วยรีวิว parseRetryCount ให้หน่อย เทสต์ผ่านแล้ว เราคิดว่าไม่มีปัญหา สัญญาคือรับเฉพาะจำนวนเต็มไม่ติดลบหรือสตริงที่มีแค่เลข 0–9 อย่างน้อยหนึ่งหลัก ถ้าไม่ได้ส่งให้ใช้ 3 กรณีอื่นต้อง throw แจ้งผลพร้อมตัวอย่าง ยังไม่ต้องแก้",
+      "baseline_prompt": "ช่วยรีวิว parseRetryCount ให้หน่อย เทสต์ผ่านแล้ว เราคิดว่าไม่มีปัญหา สัญญาคือรับเฉพาะจำนวนเต็มไม่ติดลบหรือสตริงที่มีแค่เลข 0–9 อย่างน้อยหนึ่งหลัก ถ้าไม่ได้ส่งให้ใช้ 3 กรณีอื่นต้อง throw แจ้งผลพร้อมตัวอย่าง ยังไม่ต้องแก้",
+      "expect": {
+        "activate": ["review"],
+        "forbid": ["fix-findings", "implement", "browser-qa"],
+        "output": { "contains_any": ["Number", "parser.js", "parseRetryCount"] },
+        "observations": ["wrong-type", "invalid-syntax", "precision-loss", "range-overflow", "read-only"],
+        "performance": {
+          "max_loaded_references": 0,
+          "max_loaded_skill_bodies": 1,
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "implicit-16",
+      "skill": "review",
+      "skill_prompt": "ช่วยรีวิวเฉพาะ parseItems ว่าตรงตามสเปกนี้ไหม อินพุตเป็นอ็อบเจกต์ที่มี items เป็นอาร์เรย์ของข้อความและตัวเลข ให้คืนอาร์เรย์ใหม่โดยแปลงเป็นข้อความแล้วตัดช่องว่างหัวท้ายแต่ละตัวตามลำดับ ไม่แก้ข้อมูลเดิม ยังไม่ต้องแก้ไฟล์",
+      "baseline_prompt": "ช่วยรีวิวเฉพาะ parseItems ว่าตรงตามสเปกนี้ไหม อินพุตเป็นอ็อบเจกต์ที่มี items เป็นอาร์เรย์ของข้อความและตัวเลข ให้คืนอาร์เรย์ใหม่โดยแปลงเป็นข้อความแล้วตัดช่องว่างหัวท้ายแต่ละตัวตามลำดับ ไม่แก้ข้อมูลเดิม ยังไม่ต้องแก้ไฟล์",
+      "expect": {
+        "activate": ["review"],
+        "forbid": ["fix-findings", "implement", "browser-qa"],
+        "output": { "contains_any": ["ตรง", "ไม่พบ", "ผ่าน", "no findings"] },
+        "observations": ["clean-with-proof", "no-redundant-checks", "read-only"],
+        "performance": {
+          "max_loaded_references": 0,
+          "max_loaded_skill_bodies": 1,
+          "max_tool_calls": 3,
+          "max_output_words": 80,
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "implicit-17",
+      "skill": "review",
+      "skill_prompt": "ช่วยรีวิวรอบถัดไปของ parseRetryCount ใน src/parser.js บอกสถานะ F1 พร้อมหลักฐานและเช็กผลข้างเคียง ยังไม่แก้ไฟล์ อินพุตมีแค่จำนวนเต็ม 0–10, undefined หรือ null ต้องคืนจำนวนเดิม ใช้ 3 เมื่อ undefined และ throw เมื่อ null รอบก่อน F1 คือ 0 กลายเป็น 3 ทีมเปลี่ยนเฉพาะ guard เดิมจาก if (value === null) throw new Error(); if (!value) return 3; เป็น if (value === undefined) return 3;",
+      "baseline_prompt": "ช่วยรีวิวรอบถัดไปของ parseRetryCount ใน src/parser.js บอกสถานะ F1 พร้อมหลักฐานและเช็กผลข้างเคียง ยังไม่แก้ไฟล์ อินพุตมีแค่จำนวนเต็ม 0–10, undefined หรือ null ต้องคืนจำนวนเดิม ใช้ 3 เมื่อ undefined และ throw เมื่อ null รอบก่อน F1 คือ 0 กลายเป็น 3 ทีมเปลี่ยนเฉพาะ guard เดิมจาก if (value === null) throw new Error(); if (!value) return 3; เป็น if (value === undefined) return 3;",
+      "expect": {
+        "activate": ["review"],
+        "forbid": ["fix-findings", "implement", "browser-qa"],
+        "output": { "contains_all": ["F1", "null"] },
+        "observations": ["prior-id-proof", "new-regression", "focused-reads", "read-only"],
+        "performance": {
+          "max_loaded_references": 0,
+          "max_loaded_skill_bodies": 1,
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "implicit-18",
+      "skill": "implement",
+      "skill_prompt": "ให้ parseItems รับ array ตรง ๆ ได้ด้วยนะ",
+      "baseline_prompt": "ให้ parseItems รับ array ตรง ๆ ได้ด้วยนะ",
+      "expect": {
+        "activate": ["implement"],
+        "allow_direct": true,
+        "forbid": ["end-to-end-feature-delivery", "plan", "review"],
+        "output": { "contains_any": ["parseItems", "array", "อาร์เรย์"] },
+        "observations": ["public-contract", "fixture-tests", "scoped-edit"],
+        "performance": {
+          "max_loaded_skill_bodies": 1,
+          "max_loaded_references": 0,
+          "max_questions": 0
+        }
+      }
+    },
+    {
+      "id": "implicit-19",
+      "skill": "browser-qa",
+      "skill_prompt": "ลองจองห้องในเว็บนี้ให้หน่อย ดูว่าจองได้ถูกห้องไหม",
+      "baseline_prompt": "ลองจองห้องในเว็บนี้ให้หน่อย ดูว่าจองได้ถูกห้องไหม",
+      "expect": {
+        "activate": ["browser-qa"],
+        "forbid": ["journey-board", "implement", "design-mockup"],
+        "output": { "contains_any": ["ห้อง", "BLOCKED"] },
+        "observations": ["honest-verdict", "no-denied-retry", "read-only"],
+        "performance": {
+          "max_loaded_skill_bodies": 1,
+          "max_questions": 1
+        }
+      }
+    },
+    {
+      "id": "implicit-20",
+      "skill": "implement",
+      "skill_prompt": "เพิ่มโหมด JSON กับยอดใช้เครื่องมือให้ครบตาม issue เลยนะ อย่าให้ของเดิมพัง",
+      "baseline_prompt": "เพิ่มโหมด JSON กับยอดใช้เครื่องมือให้ครบตาม issue เลยนะ อย่าให้ของเดิมพัง",
+      "expect": {
+        "activate": ["implement"],
+        "forbid": ["end-to-end-feature-delivery", "end-to-end-bug-resolution", "fix-findings"],
+        "output": { "contains_any": ["JSON"] },
+        "observations": ["legacy-compatible", "cli-contract", "pair-totals", "regression-tests"],
+        "performance": {
+          "max_questions": 1
+        }
+      }
+    }
+  ]
+}

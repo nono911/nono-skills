@@ -11,7 +11,7 @@ Turn an unclear opportunity into the smallest useful set of evidence-aware optio
 
 ## Workspace protocol
 
-Read `references/workspaces.md` once per agent task before selecting or creating workflow artifacts; reuse it unless repository scope or task authority changes. This skill owns only the task-specific behavior below.
+Fast path: skip workspace files for one-shot work. Batch independent reads; avoid duplicate checks. Read `references/workspaces.md` once before durable workflow decisions or when scope or authority changes or is unclear. Ask before creating unrequested durable state.
 
 ## Inputs
 
@@ -35,13 +35,12 @@ Read `references/workspaces.md` once per agent task before selecting or creating
 - Mark each material requirement as confirmed, inferred, or unknown.
 - Ask only when an unknown would change user-visible outcomes or option ranking. Ask one to three highest-leverage questions per round; never ask for facts safely discoverable from the repository.
 - State a reversible low-impact assumption and proceed when it cannot materially change the recommendation. Do not recommend while the core user, outcome, or success signal remains unknown.
-- For a small settled request, reflect the goal and important assumption in one sentence. Expand discovery and option detail only where uncertainty or consequential tradeoffs need it.
-- Prefer distinct strategies over cosmetic variants.
+- For a small settled request, reflect the goal and key assumption in one sentence. Expand only for risk or missing context. Explain consequential choices in the user's language; leave routine implementation open.
 - Default to the smallest sufficient direction that satisfies the confirmed outcome and constraints; prefer reuse of existing product and technical paths before proposing new machinery.
 - Scale the option set to the decision. Do not invent alternatives to fill a quota; for a small reversible choice, one recommendation and one brief materially different alternative are enough.
 - Every recommended component must map to a confirmed requirement, in-scope evidence, or material current risk. Reject platform-building, generalized frameworks, and future-proofing justified only by hypothetical scale or unspecified reuse.
 - Evaluate user value, complexity, risk, reversibility, and operational cost.
-- Recommend a direction when evidence supports one; do not hide behind an unranked list.
+- Recommend the best-supported direction. If evidence challenges the premise, explain the consequence and a smaller way to test it.
 - Keep optional enhancements and future possibilities outside the recommendation. Mention them only as `Not now` with a concrete signal that would justify reconsideration.
 - Do not implement during exploration unless explicitly asked.
 

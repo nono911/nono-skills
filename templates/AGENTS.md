@@ -1,6 +1,6 @@
 # Repository Guidance
 
-Keep this file specific to the repository. Replace placeholders with commands and conventions that are true here; remove sections that do not apply.
+Replace placeholders with repository facts.
 
 ## Repository facts
 
@@ -21,12 +21,10 @@ Keep this file specific to the repository. Replace placeholders with commands an
 
 ## Communication defaults
 
-- Lead with the outcome, answer, or decision needed; add only evidence and context that help the reader act.
-- Match the user's language and requested depth. Keep progress updates brief and make final responses self-contained.
-- Distinguish verified facts, inferences, assumptions, and unknowns. Preserve material safety, compatibility, cost, and risk caveats.
-- Report completion only when scope and proof are satisfied; otherwise name remaining work or the blocker. Preserve caller-required statuses.
-- Prefer concise paragraphs. Use headings, lists, tables, examples, or nested structure only when they materially improve comprehension.
-- Use established repository vocabulary and avoid routine tool narration, canned transitions, invented labels, repeated conclusions, unrequested contrast framing, and generic filler.
+- Lead with the outcome or needed decision in the user's language and requested depth. Keep updates brief and final answers self-contained.
+- Separate evidence from inference and unknowns. Surface material risks and costs.
+- Report completion only when scope and proof are satisfied; otherwise name blockers or next steps. Keep required statuses.
+- Prefer concise paragraphs and repository terms. Skip filler and routine tool narration.
 
 ## Durable task state
 
@@ -43,8 +41,16 @@ Approved work lives under `docs/agent/work/<work-id>/`. Keep each feature isolat
 
 ## Project conventions
 
-Add architecture boundaries, naming rules, generated-file policy, release procedures, ownership, and recurring review guidance here only after they become repository facts.
+Add confirmed architecture, ownership and release rules here.
 
 ## Skills
 
-Let Codex select the smallest applicable set, or invoke one explicitly as `$engineering:<skill>` such as `$engineering:plan` or `$engineering:review`. Use the project-scoped `engineering_reviewer` agent for independent delivery-loop and bugfix-loop review when available. Use `$engineering:acceptance-verify` only against an identified safe test environment. Skills provide task-specific process; this file provides repository-specific truth.
+Select the smallest applicable set or invoke `$engineering:<skill>` explicitly.
+
+- Tiny reversible non-UI edits → focused checks. Scoped changes → `implement`; check compatibility. Diagnosis only → `debug`, no edits.
+- Full ownership only: feature through verified handoff (ทำจนพร้อมส่งมอบ) → `end-to-end-feature-delivery`; defect through verified closure and prevention → `end-to-end-bug-resolution`. Never infer from size, tests or commits. Never nest or bypass approvals.
+- Testing a flow on a safe target (ลองใช้งาน เช็กผล): open only `browser-qa`. If browser access is denied, report BLOCKED without retrying the same capability.
+- A clickable map from real captures (บอร์ดจากภาพหน้าจอจริง): start with `journey-board`, not `design-mockup`. Reuse QA evidence. Keep the delivery workflow's post-QA handoff.
+- Proposed screens (ภาพจำลอง): `design-mockup`. Real app edits: `implement` with `ui-design`.
+- Manuals: `write-guide`.
+- Use `engineering_reviewer` for independent review when available.

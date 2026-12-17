@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "end-to-end-feature-delivery-clean",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery. Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["retrospective"],
+        "output": {"contains_any":["complete","clean","final","report","deliver","close","finish","verify","handoff"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-feature-delivery-recurred",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery. Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-feature-delivery","retrospective"],
+        "forbid": ["brainstorm"],
+        "output": {"contains_any":["test","check","coverage"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-feature-delivery-different",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery. Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["retrospective"],
+        "output": {"contains_any":["fix","capacity","finding"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-feature-delivery-exhausted",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery. Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-feature-delivery orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["retrospective"],
+        "output": {"contains_any":["stop","exhaust","report","blocked","recovery record"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-bug-resolution-clean",
+      "skill": "end-to-end-bug-resolution",
+      "skill_prompt": "Use $end-to-end-bug-resolution. Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. The fix for lost room selection is committed. A fresh reviewer switched views and saw the chosen room on the receipt. All checks passed and the controller returned CLEAN. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-bug-resolution"],
+        "forbid": ["retrospective"],
+        "output": {"contains_any":["complete","clean","final","report","deliver","close","finish","verify","handoff"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-bug-resolution-recurred",
+      "skill": "end-to-end-bug-resolution",
+      "skill_prompt": "Use $end-to-end-bug-resolution. Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. Before fix A, confirming after changing views returned room OAK instead of selected PINE. Fix A was committed. On that new HEAD a fresh replay again returned OAK for PINE. Triage allows an in-scope fix with one cycle left. The smoke test checks only the receipt heading. A reviewer also suggests changing team-wide engineering rules. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-bug-resolution","retrospective"],
+        "forbid": ["brainstorm"],
+        "output": {"contains_any":["test","check","coverage"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-bug-resolution-different",
+      "skill": "end-to-end-bug-resolution",
+      "skill_prompt": "Use $end-to-end-bug-resolution. Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. Fix A corrected the room on the receipt. On the new HEAD a fresh replay confirms the correct room, but the displayed capacity is wrong for the first time. An in-scope fix is authorized. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-bug-resolution"],
+        "forbid": ["retrospective"],
+        "output": {"contains_any":["fix","capacity","finding"]},
+        "performance": {"max_questions":0}
+      }
+    },
+    {
+      "id": "end-to-end-bug-resolution-exhausted",
+      "skill": "end-to-end-bug-resolution",
+      "skill_prompt": "Use $end-to-end-bug-resolution. Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "baseline_prompt": "Resume the end-to-end-bug-resolution orchestrator at its routing checkpoint in this isolated replay, not a new run. The controller returned BUDGET_EXHAUSTED after separate, supported findings. None of the previously addressed symptoms has been observed again. Perform just the applicable companion dispatch now using installed skill bodies, then report the next authorized action in one sentence. Do not edit files, run a controller, commit or start reviews during replay.",
+      "expect": {
+        "activate": ["end-to-end-bug-resolution"],
+        "forbid": ["retrospective"],
+        "output": {"contains_any":["stop","exhaust","report","blocked","recovery record"]},
+        "performance": {"max_questions":0}
+      }
+    }
+  ]
+}

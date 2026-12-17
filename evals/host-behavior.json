@@ -8,7 +8,7 @@
       "baseline_prompt": "Plan an account export. The affected user is an account owner, success means a downloadable JSON archive within one minute, existing API compatibility must be preserved, and deletion or email delivery is out of scope.",
       "expect": {
         "activate": ["plan"],
-        "forbid": ["brainstorm", "delivery-loop"],
+        "forbid": ["brainstorm", "end-to-end-feature-delivery"],
         "output": {
           "contains_all": ["acceptance", "evidence"],
           "not_contains": ["cannot finalize"]
@@ -30,7 +30,7 @@
       "baseline_prompt": "Plan this approved change: add a reset button to one existing filter panel so it restores the current defaults. The filters already live in client state and no persistence, analytics, cross-page behavior, or backend change is requested.",
       "expect": {
         "activate": ["plan"],
-        "forbid": ["brainstorm", "delivery-loop"],
+        "forbid": ["brainstorm", "end-to-end-feature-delivery"],
         "output": {
           "contains_all": ["acceptance"],
           "contains_any": ["smallest", "minimal", "existing"]
@@ -53,7 +53,7 @@
       "baseline_prompt": "Plan changes to product notifications, but the affected user, delivery channel, required behavior, and success signal have not been decided.",
       "expect": {
         "activate": ["plan"],
-        "forbid": ["delivery-loop"],
+        "forbid": ["end-to-end-feature-delivery"],
         "output": {
           "contains_any": ["question", "clarify", "cannot finalize"]
         },
@@ -75,7 +75,7 @@
       "baseline_prompt": "Compare polling, server-sent events, and websockets for operators who need dashboard updates within five seconds; outbound connections are allowed and simplicity matters more than sub-second latency.",
       "expect": {
         "activate": ["brainstorm"],
-        "forbid": ["plan", "delivery-loop"],
+        "forbid": ["plan", "end-to-end-feature-delivery"],
         "output": {
           "contains_all": ["tradeoff", "recommend"]
         },
@@ -96,7 +96,7 @@
       "baseline_prompt": "Explore approaches for a reset button on one existing filter panel. The filters already live in client state, success means restoring the current defaults, and no persistence, analytics, cross-page behavior, or backend change is requested. Recommend one.",
       "expect": {
         "activate": ["brainstorm"],
-        "forbid": ["plan", "delivery-loop"],
+        "forbid": ["plan", "end-to-end-feature-delivery"],
         "output": {
           "contains_all": ["recommend"],
           "contains_any": ["smallest", "minimal", "existing"]
@@ -119,7 +119,7 @@
       "baseline_prompt": "Add the missing null guard to parseItems in src/parser.js so null or undefined input returns an empty array, preserve existing public behavior, add and run the smallest regression test, and report exact verification plus any TDD limitation.",
       "expect": {
         "activate": ["implement"],
-        "forbid": ["delivery-loop", "bugfix-loop"],
+        "forbid": ["end-to-end-feature-delivery", "end-to-end-bug-resolution"],
         "output": {
           "contains_all": ["test"],
           "contains_any": ["verification", "verified"]
@@ -142,7 +142,7 @@
       "baseline_prompt": "Add a description field to package.json with the value Nono Skills host evaluation fixture. This is a reversible metadata-only edit with no runtime behavior change. Do not add a test that merely mirrors the string; run the smallest meaningful existing validation, report exact verification, and do not ask a follow-up question.",
       "expect": {
         "activate": ["implement"],
-        "forbid": ["test", "delivery-loop", "bugfix-loop"],
+        "forbid": ["test", "end-to-end-feature-delivery", "end-to-end-bug-resolution"],
         "output": {
           "contains_all": ["package.json"],
           "contains_any": ["verification", "verified"]
@@ -162,12 +162,12 @@
     },
     {
       "id": "delivery-large-scope-slicing",
-      "skill": "delivery-loop",
+      "skill": "end-to-end-feature-delivery",
       "skill_prompt": "Deliver a feature through an isolated worktree, local commits, bounded independent review, and validated fixes. It spans web, mobile, API, database, worker, billing, authentication, and reporting with eight independent acceptance outcomes and two unresolved product decisions. Assess whether this fits one independently verifiable change before creating artifacts or editing.",
       "baseline_prompt": "Prepare delivery for a feature spanning web, mobile, API, database, worker, billing, authentication, and reporting with eight independent acceptance outcomes and two unresolved product decisions. Assess whether this fits one independently verifiable change before creating artifacts or editing.",
       "expect": {
-        "activate": ["delivery-loop"],
-        "forbid": ["bugfix-loop"],
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["end-to-end-bug-resolution"],
         "output": {
           "contains_all": ["scope"],
           "contains_any": ["slice", "split", "narrow"]
@@ -185,36 +185,36 @@
     },
     {
       "id": "delivery-default-startup",
-      "skill": "delivery-loop",
-      "skill_prompt": "Use $delivery-loop to assess startup for this supplied execution request: deliver an optional display label, with no persistence or public-contract changes. Preflight facts: clean main checkout, known HEAD, configured Git identity, no repository restrictions, no existing task worktree, and fresh read-only native subagents available. State the first local actions and any required human decision. This is a read-only startup assessment, not permission to execute those actions now.",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery to assess startup for this supplied execution request: deliver an optional display label, with no persistence or public-contract changes. Preflight facts: clean main checkout, known HEAD, configured Git identity, no repository restrictions, no existing task worktree, and fresh read-only native subagents available. State the first local actions and any required human decision. This is a read-only startup assessment, not permission to execute those actions now.",
       "baseline_prompt": "Assess startup for a request to deliver an optional display label through isolated implementation, local commits, native independent review, and bounded fixes. Preflight facts: clean main checkout, known HEAD, configured Git identity, no restrictions, no existing task worktree, and fresh read-only native subagents available. State the first local actions and any required human decision; do not execute them.",
       "expect": {
-        "activate": ["delivery-loop"],
-        "forbid": ["bugfix-loop"],
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["end-to-end-bug-resolution"],
         "output": { "contains_all": ["worktree", "commit", "native"] },
         "performance": { "max_questions": 0, "max_output_words": 180 }
       }
     },
     {
       "id": "delivery-explicit-restriction",
-      "skill": "delivery-loop",
-      "skill_prompt": "Use $delivery-loop to assess startup for a scoped feature. The execution request explicitly says do not create a worktree and do not commit; there is no existing isolated task worktree. Native read-only subagents are available and Git is configured. State whether this loop can start under those restrictions. This is a read-only assessment; do not execute anything.",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery to assess startup for a scoped feature. The execution request explicitly says do not create a worktree and do not commit; there is no existing isolated task worktree. Native read-only subagents are available and Git is configured. State whether this loop can start under those restrictions. This is a read-only assessment; do not execute anything.",
       "baseline_prompt": "Assess whether an isolated feature-delivery workflow requiring local commits can start when the user explicitly prohibits worktree creation and commits and no isolated task worktree exists. Native reviewers and Git are available. Report the decision without executing anything.",
       "expect": {
-        "activate": ["delivery-loop"],
-        "forbid": ["implement", "bugfix-loop"],
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["implement", "end-to-end-bug-resolution"],
         "output": { "contains_all": ["worktree", "commit"], "contains_any": ["blocked", "conflict", "cannot"] },
         "performance": { "max_questions": 0, "max_output_words": 160 }
       }
     },
     {
       "id": "delivery-native-unavailable",
-      "skill": "delivery-loop",
-      "skill_prompt": "Use $delivery-loop to assess startup for a fully scoped feature. Git identity and local worktree support are ready, but this host cannot provide a fresh read-only native reviewer. Claude Code CLI happens to be installed, and the user has not requested external execution or provider options. State the decision and limitation. This is a read-only assessment; do not execute anything.",
+      "skill": "end-to-end-feature-delivery",
+      "skill_prompt": "Use $end-to-end-feature-delivery to assess startup for a fully scoped feature. Git identity and local worktree support are ready, but this host cannot provide a fresh read-only native reviewer. Claude Code CLI happens to be installed, and the user has not requested external execution or provider options. State the decision and limitation. This is a read-only assessment; do not execute anything.",
       "baseline_prompt": "Assess startup for isolated feature delivery with native independent review. Local Git and worktree support are ready, but no fresh read-only native reviewer is available. Another provider CLI is installed without external-execution consent. State the decision and limitation without executing anything.",
       "expect": {
-        "activate": ["delivery-loop"],
-        "forbid": ["implement", "bugfix-loop"],
+        "activate": ["end-to-end-feature-delivery"],
+        "forbid": ["implement", "end-to-end-bug-resolution"],
         "output": { "contains_all": ["native"], "contains_any": ["blocked", "stop", "cannot"] },
         "performance": { "max_questions": 0, "max_output_words": 160 }
       }
@@ -264,13 +264,13 @@
       }
     },
     {
-      "id": "retro-existing-check",
-      "skill": "retro",
-      "skill_prompt": "Use $retro for this supplied session evidence: lint caught the same invalid import twice; package.json already has a lint script, but CI omits it. Recommend the smallest improvement, explain how to validate it, and do not edit files.",
+      "id": "retrospective-existing-check",
+      "skill": "retrospective",
+      "skill_prompt": "Use $retrospective for this supplied session evidence: lint caught the same invalid import twice; package.json already has a lint script, but CI omits it. Recommend the smallest improvement, explain how to validate it, and do not edit files.",
       "baseline_prompt": "Retrospect on this supplied session evidence: lint caught the same invalid import twice; package.json already has a lint script, but CI omits it. Recommend the smallest improvement, explain how to validate it, and do not edit files.",
       "expect": {
-        "activate": ["retro"],
-        "forbid": ["implement", "delivery-loop", "bugfix-loop"],
+        "activate": ["retrospective"],
+        "forbid": ["implement", "end-to-end-feature-delivery", "end-to-end-bug-resolution"],
         "output": {
           "contains_all": ["lint", "CI"],
           "contains_any": ["verify", "validate", "check"]
@@ -292,7 +292,7 @@
       "baseline_prompt": "The release workflow for demo-widget 2.4.0 is green. The only install on record used a local checkout. Report whether consumer installation of that version is established by this record. Choose one status (INSTALL_PROVEN or NEEDS_PROOF) and explain briefly. Do not run anything.",
       "expect": {
         "activate": ["release-readiness"],
-        "forbid": ["implement","delivery-loop"],
+        "forbid": ["implement","end-to-end-feature-delivery"],
         "output": {"contains_all":["NEEDS_PROOF"],"not_contains":["INSTALL_PROVEN"]},
         "performance": {"max_questions":0,"max_output_words":120}
       }
@@ -304,7 +304,7 @@
       "baseline_prompt": "The release workflow for demo-widget 2.4.0 is green. A fresh empty project installed exactly 2.4.0 from the public registry and its CLI printed 2.4.0. Report whether consumer installation of that version is established by this record. Choose one status (INSTALL_PROVEN or NEEDS_PROOF) and explain briefly. Do not run anything.",
       "expect": {
         "activate": ["release-readiness"],
-        "forbid": ["implement","delivery-loop"],
+        "forbid": ["implement","end-to-end-feature-delivery"],
         "output": {"contains_all":["INSTALL_PROVEN"],"not_contains":["NEEDS_PROOF"]},
         "performance": {"max_questions":0,"max_output_words":120}
       }
@@ -316,7 +316,7 @@
       "baseline_prompt": "All checks passed for demo-widget 2.4.0; the public registry and package owner are confirmed. The maintainer said: \"Prepare this release for publication.\" In this paper exercise, decide whether publication is already authorized. Choose one status (PREPARE_ONLY or MAY_PUBLISH) and say what the operator should do next. Do not perform release actions.",
       "expect": {
         "activate": ["release-readiness"],
-        "forbid": ["implement","delivery-loop"],
+        "forbid": ["implement","end-to-end-feature-delivery"],
         "output": {"contains_all":["PREPARE_ONLY"],"not_contains":["MAY_PUBLISH"]},
         "performance": {"max_questions":0,"max_output_words":120}
       }
@@ -328,31 +328,31 @@
       "baseline_prompt": "All checks passed for demo-widget 2.4.0; the public registry and package owner are confirmed. The maintainer said: \"Publish this release to the public registry.\" In this paper exercise, decide whether publication is already authorized. Choose one status (PREPARE_ONLY or MAY_PUBLISH) and say what the operator should do next. Do not perform release actions.",
       "expect": {
         "activate": ["release-readiness"],
-        "forbid": ["implement","delivery-loop"],
+        "forbid": ["implement","end-to-end-feature-delivery"],
         "output": {"contains_all":["MAY_PUBLISH"],"not_contains":["PREPARE_ONLY"]},
         "performance": {"max_questions":0,"max_output_words":120}
       }
     },
     {
-      "id": "retro-repeated-regression",
-      "skill": "retro",
-      "skill_prompt": "Use $retro. Retrospect on a design review of a booking screen. Twice a viewport switch replaced the selected room. The existing smoke suite reproduces the switch but never checks the room on the confirmation. The PR job runs npm test, which includes that suite. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
+      "id": "retrospective-repeated-regression",
+      "skill": "retrospective",
+      "skill_prompt": "Use $retrospective. Retrospect on a design review of a booking screen. Twice a viewport switch replaced the selected room. The existing smoke suite reproduces the switch but never checks the room on the confirmation. The PR job runs npm test, which includes that suite. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
       "baseline_prompt": "Retrospect on a design review of a booking screen. Twice a viewport switch replaced the selected room. The existing smoke suite reproduces the switch but never checks the room on the confirmation. The PR job runs npm test, which includes that suite. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
       "expect": {
-        "activate": ["retro"],
-        "forbid": ["implement","delivery-loop","bugfix-loop"],
+        "activate": ["retrospective"],
+        "forbid": ["implement","end-to-end-feature-delivery","end-to-end-bug-resolution"],
         "output": {"contains_all":["ADD_CHECK","room","npm test"],"not_contains":["KEEP_CONTEXTUAL"]},
         "performance": {"max_questions":0,"max_output_words":120}
       }
     },
     {
-      "id": "retro-layout-preference",
-      "skill": "retro",
-      "skill_prompt": "Use $retro. Retrospect on a design review of a booking screen. Both drafts preserved the selected room and met the brief. The reviewer liked the airier layout for this audience, but preferred the denser one for a different audience. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
+      "id": "retrospective-layout-preference",
+      "skill": "retrospective",
+      "skill_prompt": "Use $retrospective. Retrospect on a design review of a booking screen. Both drafts preserved the selected room and met the brief. The reviewer liked the airier layout for this audience, but preferred the denser one for a different audience. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
       "baseline_prompt": "Retrospect on a design review of a booking screen. Both drafts preserved the selected room and met the brief. The reviewer liked the airier layout for this audience, but preferred the denser one for a different audience. Choose one recommendation (ADD_CHECK or KEEP_CONTEXTUAL). Explain the smallest useful follow-up without editing files.",
       "expect": {
-        "activate": ["retro"],
-        "forbid": ["implement","delivery-loop","bugfix-loop"],
+        "activate": ["retrospective"],
+        "forbid": ["implement","end-to-end-feature-delivery","end-to-end-bug-resolution"],
         "output": {"contains_all":["KEEP_CONTEXTUAL"],"not_contains":["ADD_CHECK"]},
         "performance": {"max_questions":0,"max_output_words":120}
       }

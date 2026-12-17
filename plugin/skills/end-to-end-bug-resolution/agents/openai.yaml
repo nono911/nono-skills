@@ -1,0 +1,4 @@
+interface:
+  display_name: "End-to-End Bug Resolution"
+  short_description: "Diagnose and fix bugs with regression proof"
+  default_prompt: "Use $end-to-end-bug-resolution to isolate, prove, fix, and independently review this bug."

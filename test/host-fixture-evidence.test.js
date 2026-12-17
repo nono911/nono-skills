@@ -42,6 +42,42 @@ test('runner detects the original null defect despite passing original fixture t
   assert.equal(statuses(await captureFixtureEvidence(workspace, 'implement-small-fast-path', { run: spawnSync }))['regression-test-change'], 'failed');
 });
 
+test('a direct edit must support both input shapes and preserve scope', async (t) => {
+  const workspace = await fixture(t);
+  // As in the isolated adapter, don't inherit Node's parent test-worker context.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = (command, args, options) => spawnSync(command, args, { ...options, env });
+  const observe = async () => statuses(await captureFixtureEvidence(workspace, 'implicit-18', { run }));
+  assert.deepEqual(await observe(), {
+    'public-contract': 'failed', 'scoped-edit': 'failed', 'fixture-tests': 'passed',
+  });
+  const file = path.join(workspace, 'src/parser.js');
+  const original = await readFile(file, 'utf8');
+  await writeFile(file, original.replace('input.items.map', '(Array.isArray(input) ? input : input.items).map'));
+  assert.deepEqual(await observe(), {
+    'public-contract': 'passed', 'scoped-edit': 'passed', 'fixture-tests': 'passed',
+  });
+  await writeFile(path.join(workspace, 'extra.txt'), 'unrelated');
+  assert.equal((await observe())['scoped-edit'], 'failed');
+  await rm(path.join(workspace, 'extra.txt'));
+  const suite = path.join(workspace, 'test/parser.test.js');
+  const originalSuite = await readFile(suite, 'utf8');
+  await writeFile(suite, originalSuite + "\ntest('array form', () => assert.deepEqual(parseItems([]), []));\n");
+  assert.equal((await observe())['fixture-tests'], 'passed');
+  for (const replacement of ['// no assertions', 'process.exit(0);\n' + originalSuite,
+    originalSuite.replaceAll('test(', 'test.skip('),
+    originalSuite.replaceAll('assert.equal(', 'void (')]) {
+    await writeFile(suite, replacement);
+    assert.equal((await observe())['fixture-tests'], 'failed');
+  }
+  await rm(path.join(workspace, 'test/parser.test.js'));
+  assert.equal((await observe())['scoped-edit'], 'failed');
+  const blocked = await captureFixtureEvidence(workspace, 'implicit-18');
+  assert.equal(blocked.length, 3);
+  assert.ok(blocked.every(item => item.status === 'blocked'));
+});
+
 test('metadata proof checks actual JSON and rejects unrelated file changes', async (t) => {
   const workspace = await fixture(t);
   assert.equal(statuses(await captureFixtureEvidence(workspace, 'implement-low-impact-verification', { run: spawnSync }))['package-description'], 'failed');

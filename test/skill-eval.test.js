@@ -58,10 +58,10 @@ test('behavioral corpus asserts the highest-risk neighboring skill boundaries', 
     ['plan', 'brainstorm'],
     ['review', 'architecture-review'],
     ['review', 'security-review'],
-    ['debug', 'bugfix-loop'],
-    ['test', 'acceptance-verify'],
-    ['journey-review', 'design-board'],
-    ['journey-review', 'write-guide'],
+    ['debug', 'end-to-end-bug-resolution'],
+    ['test', 'browser-qa'],
+    ['journey-board', 'design-mockup'],
+    ['journey-board', 'write-guide'],
     ['implement', 'fix-findings'],
     ['communicate-clearly', 'handoff'],
     ['communicate-clearly', 'write-guide'],
@@ -94,7 +94,7 @@ test('explicit handoff activation and redaction cases are non-vacuous', async ()
 
 test('managed loops activate from explicit workflow intent without requiring a skill name', async () => {
   const corpus = await loadSkillEvalCorpus(corpusPath);
-  for (const name of ['bugfix-loop', 'delivery-loop']) {
+  for (const name of ['end-to-end-bug-resolution', 'end-to-end-feature-delivery']) {
     const direct = corpus.cases.find((entry) => entry.id === `${name}-direct`);
     const ordinary = corpus.cases.find((entry) => entry.id === `${name}-indirect`);
     assert.ok(direct.expect.activate.includes(name));

@@ -4,6 +4,23 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { listFiles, sha256File } from './fs-safe.js';
 
+export async function withInstallerLock(home, operation) {
+  const root = path.join(home, 'plugins');
+  const lock = path.join(root, '.engineering.lock');
+  await mkdir(root, { recursive: true });
+  try {
+    await writeFile(lock, String(process.pid), { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw new Error(`Engineering installer lock: ${lock}. Retry after the owner exits; check the recorded PID before removing a stale lock.`);
+  }
+  try {
+    return await operation();
+  } finally {
+    await rm(lock, { force: true });
+  }
+}
+
 export async function readMarketplace(file) {
   try {
     return JSON.parse(await readFile(file, 'utf8'));

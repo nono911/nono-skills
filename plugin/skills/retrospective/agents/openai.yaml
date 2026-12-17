@@ -1,0 +1,4 @@
+interface:
+  display_name: "Retrospective"
+  short_description: "Improve future runs from observed session friction"
+  default_prompt: "Use $retrospective to inspect this session and recommend the smallest evidence-backed improvements."

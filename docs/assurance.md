@@ -6,7 +6,7 @@ Nono Skills combines model-interpreted instructions with a deterministic control
 
 Skills define triggers, inputs, outputs, guardrails, evidence expectations, and human-escalation boundaries. The host decides whether a skill is discoverable and activated, and the model interprets its instructions. Natural-language loop discovery and truthful completion reporting are guided behavior: the pack cannot force activation, truthful status, or prevent a model from ignoring a skill.
 
-An explicit delivery-loop execution request includes its documented local worktree, commit, and native-subagent defaults. This is workflow guidance, not a permission bypass: explicit user restrictions and repository/host controls still win. Bugfix-loop keeps its approval gate; external execution and remote/destructive actions remain separately authorized.
+An explicit end-to-end-feature-delivery execution request includes its documented local worktree, commit, and native-subagent defaults. This is workflow guidance, not a permission bypass: explicit user restrictions and repository/host controls still win. `end-to-end-bug-resolution` keeps its approval gate; external execution and remote/destructive actions remain separately authorized.
 
 ## Controller layer
 
@@ -34,7 +34,7 @@ Evidence Contract v2 is designed for outcomes, identifiers, structured finding o
 
 Schema-v1 runs remain readable through list and status operations. The controller rejects resume and mutation instead of silently migrating them. With explicit human confirmation, `runs supersede` may create one linked v2 successor at the current HEAD; it does not alter the v1 chain, import its proof, accept its risks, or delete it.
 
-Completed summaries and repository insights are local, redacted, evidence-linked, and advisory. `clean_with_residuals` is a qualified completion and preserves every unresolved non-actionable item. These records do not train a model, rewrite skills, change permissions, extend budgets, accept risk, or send telemetry. Post-fix recurrence routing to `retro` is orchestrator guidance, not controller enforcement. In-scope regression tests can use an existing authorized fix phase; shared-rule changes require separate approval. Claimed benefits need measurement.
+Completed summaries and repository insights are local, redacted, evidence-linked, and advisory. `clean_with_residuals` is a qualified completion and preserves every unresolved non-actionable item. These records do not train a model, rewrite skills, change permissions, extend budgets, accept risk, or send telemetry. Post-fix recurrence routing to `retrospective` is orchestrator guidance, not controller enforcement. In-scope regression tests can use an existing authorized fix phase; shared-rule changes require separate approval. Claimed benefits need measurement.
 
 ## Evaluation boundary
 
